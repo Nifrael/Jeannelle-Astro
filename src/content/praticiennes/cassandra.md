@@ -2,7 +2,7 @@
 # [À COMPLÉTER] nom de famille, photo et présentation à demander à Cassandra.
 name: "Cassandra"
 # [À VALIDER]
-role: "Professeure de yoga"
+role: "Partenaire"
 therapies: ["yin-yoga", "stretching-doux", "yoga-core-flow"]
 link: "https://www.instagram.com/cassanayoga/"
 booking:
@@ -10,5 +10,3 @@ booking:
   label: "Instagram (@cassanayoga)"
 order: 3
 ---
-
-[À COMPLÉTER] Présentation de Cassandra à rédiger avec elle.
