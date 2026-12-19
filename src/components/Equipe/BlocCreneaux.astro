@@ -1,4 +1,5 @@
 ---
+import EnTeteSection from "@components/UI/EnTeteSection.astro";
 import Planning from "@components/Therapies/Planning.astro";
 import type { Seance } from "@lib/therapies";
 
@@ -17,31 +18,15 @@ const { titre, texte, id, seances } = Astro.props;
 {
   seances.length > 0 && (
     <section class="bloc creneaux container" aria-labelledby={id}>
-      <header class="creneaux__entete">
-        <h2 id={id}>{titre}</h2>
+      <EnTeteSection titre={titre} id={id}>
         {texte && <p>{texte}</p>}
-      </header>
+      </EnTeteSection>
       <Planning seances={seances} titre="h3" />
     </section>
   )
 }
 
 <style lang="scss">
-  .creneaux {
-    padding-block: var(--espace-section);
-  }
-
-  .creneaux__entete {
-    display: grid;
-    gap: var(--espace-m);
-    max-width: var(--largeur-texte);
-    margin-bottom: var(--espace-xl);
-
-    p {
-      color: var(--color-text-secondary);
-    }
-  }
-
   // Planning à largeur de lecture : une ligne par jour n'a pas besoin de toute la page.
   .creneaux > :global(.planning) {
     max-width: 46rem;

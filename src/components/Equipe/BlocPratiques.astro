@@ -1,4 +1,5 @@
 ---
+import EnTeteSection from "@components/UI/EnTeteSection.astro";
 import type { CollectionEntry } from "astro:content";
 import Icone from "@components/UI/Icone.astro";
 import LienFleche from "@components/UI/LienFleche.astro";
@@ -29,10 +30,9 @@ const colonnes = variante === "colonnes";
       ]}
       aria-labelledby={id}
     >
-      <header class="pratiques__entete">
-        <h2 id={id}>{titre}</h2>
+      <EnTeteSection titre={titre} id={id}>
         {texte && <p>{texte}</p>}
-      </header>
+      </EnTeteSection>
       <Grille>
         {therapies.map((therapie) => (
           <li class="pratique">
@@ -53,21 +53,6 @@ const colonnes = variante === "colonnes";
 }
 
 <style lang="scss">
-  .pratiques {
-    padding-block: var(--espace-section);
-  }
-
-  .pratiques__entete {
-    display: grid;
-    gap: var(--espace-m);
-    max-width: var(--largeur-texte);
-    margin-bottom: var(--espace-xl);
-
-    p {
-      color: var(--color-text-secondary);
-    }
-  }
-
   // Colonne flexible : le lien « Découvrir » est poussé en bas, cartes alignées par rangée.
   .pratique {
     display: flex;

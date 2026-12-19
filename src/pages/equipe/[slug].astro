@@ -180,6 +180,13 @@ const donneesStructurees = graphe(
 
   // Deux blocs de suite : une seule marge entre eux, pas deux. Le mot de la fin, sur sa
   // photo, garde toujours la sienne.
+  // Espacement de section de chaque bloc (classe `bloc`), à un seul endroit. Ouverture et photos
+  // n'en ont pas : elles remontent sur l'en-tête.
+  .blocs > :global(.bloc) {
+    padding-block: var(--espace-section);
+  }
+
+  // Deux blocs sans fond qui se suivent : un seul espace entre eux, pas deux.
   .blocs > :global(.bloc:not(.bloc--photo) + .bloc:not(.bloc--photo)) {
     padding-top: 0;
   }

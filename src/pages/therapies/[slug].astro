@@ -229,8 +229,9 @@ const infos = [
     background-color: var(--color-bg-cards);
   }
 
-  // Petit libellé au-dessus d'une valeur (Avec, Horaires, Sur rendez-vous…), même en h2.
-  .libelle {
+  // Petit libellé au-dessus d'une valeur (Avec, Horaires, Durée…), même en h2.
+  .libelle,
+  .fiche__case dt {
     font-family: var(--font-text);
     font-weight: 400;
     font-size: var(--little-text);
@@ -321,13 +322,6 @@ const infos = [
 
     & + & {
       border-inline-start: 1px solid var(--color-border);
-    }
-
-    dt {
-      font-size: var(--little-text);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--color-text-secondary);
     }
 
     dd {
