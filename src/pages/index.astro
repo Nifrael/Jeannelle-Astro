@@ -8,7 +8,7 @@ import AppelRendezVous from "@components/Accueil/AppelRendezVous.astro";
 import ListeTherapies from "@components/Therapies/ListeTherapies.astro";
 import ResumeCours from "@components/Therapies/ResumeCours.astro";
 import CarteActualite from "@components/Actualites/CarteActualite.astro";
-import CartePraticienne from "@components/Equipe/CartePraticienne.astro";
+import ListeTherapeutes from "@components/Equipe/ListeTherapeutes.astro";
 import EnTeteSection from "@components/UI/EnTeteSection.astro";
 import Grille from "@components/UI/Grille.astro";
 import LienFleche from "@components/UI/LienFleche.astro";
@@ -25,16 +25,19 @@ import {
 } from "@data/seo";
 import { etablissementLocal, graphe, urlImage } from "@lib/donnees-structurees";
 import { trierActualites } from "@lib/actualites";
+import { trierTherapeutes } from "@lib/therapeutes";
 import {
   coursCollectifs,
   therapiesIndividuelles,
   trierTherapies,
 } from "@lib/therapies";
 
-const aPropos = await getEntry("pages", "a-propos");
-const citation = aPropos?.data.citation;
+const fondatrice = await getEntry("therapeutes", "karine-maraval");
+const citation = fondatrice?.data.citation;
 if (!citation)
-  throw new Error("Citation manquante dans src/content/pages/a-propos.md");
+  throw new Error(
+    "Citation manquante dans src/content/therapeutes/karine-maraval.md",
+  );
 
 const therapies = trierTherapies(await getCollection("therapies"));
 const cours = coursCollectifs(therapies);
@@ -43,9 +46,7 @@ const actualites = trierActualites(await getCollection("actualites")).slice(
   0,
   3,
 );
-const praticiennes = (await getCollection("praticiennes")).toSorted(
-  (a, b) => a.data.order - b.data.order,
-);
+const therapeutes = trierTherapeutes(await getCollection("therapeutes"));
 
 const donneesStructurees = graphe(
   etablissementLocal(
@@ -84,15 +85,7 @@ const donneesStructurees = graphe(
   <section class="section" aria-labelledby="equipe-titre">
     <div class="container">
       <EnTeteSection id="equipe-titre" titre={equipe.titre} centre />
-      <ul role="list" class="equipe">
-        {
-          praticiennes.map((praticienne) => (
-            <li>
-              <CartePraticienne praticienne={praticienne} />
-            </li>
-          ))
-        }
-      </ul>
+      <ListeTherapeutes therapeutes={therapeutes} />
     </div>
   </section>
 
@@ -133,15 +126,6 @@ const donneesStructurees = graphe(
 
   .section--teinte {
     background-color: var(--color-bg-secondary);
-  }
-
-  // Cartes de 20rem au plus : empilées sur mobile, côte à côte et centrées dès que la place le permet.
-  // Rien ne dépasse de l'écran (pas de défilement horizontal).
-  .equipe {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 20rem));
-    justify-content: center;
-    gap: var(--espace-l);
   }
 
   .section__entete {

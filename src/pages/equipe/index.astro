@@ -1,0 +1,29 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import EnTetePage from "@components/UI/EnTetePage.astro";
+import ListeTherapeutes from "@components/Equipe/ListeTherapeutes.astro";
+import AppelRendezVous from "@components/Accueil/AppelRendezVous.astro";
+import { pageEquipe } from "@data/equipe";
+import { trierTherapeutes } from "@lib/therapeutes";
+
+const therapeutes = trierTherapeutes(await getCollection("therapeutes"));
+---
+
+<Layout titre={pageEquipe.seoTitre} description={pageEquipe.seoDescription}>
+  <EnTetePage titre={pageEquipe.titre} surtitre={pageEquipe.surtitre}>
+    <p>{pageEquipe.texte}</p>
+  </EnTetePage>
+
+  <section class="equipe container" aria-label="Les thérapeutes">
+    <ListeTherapeutes therapeutes={therapeutes} titre="h2" />
+  </section>
+
+  <AppelRendezVous />
+</Layout>
+
+<style lang="scss">
+  .equipe {
+    padding-block: var(--espace-section);
+  }
+</style>

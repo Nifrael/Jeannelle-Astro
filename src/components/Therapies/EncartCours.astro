@@ -3,19 +3,19 @@ import type { CollectionEntry } from "astro:content";
 import Icone from "@components/UI/Icone.astro";
 import LienFleche from "@components/UI/LienFleche.astro";
 import CreneauxCours from "@components/Therapies/CreneauxCours.astro";
-import { creneauxParEnseignante } from "@lib/therapies";
+import { creneauxParTherapeute } from "@lib/therapies";
 
 // `titre` : h3 sous un titre de section (accueil), h2 directement sous le h1 (page Thérapies).
-// `praticiennes` : toutes les fiches, pour retrouver l'enseignante de chaque créneau.
+// `therapeutes` : toutes les fiches, pour retrouver le ou la thérapeute de chaque créneau.
 type Props = {
   therapie: CollectionEntry<"therapies">;
-  praticiennes: CollectionEntry<"praticiennes">[];
+  therapeutes: CollectionEntry<"therapeutes">[];
   titre?: "h2" | "h3";
 };
 
-const { therapie, praticiennes, titre: Titre = "h3" } = Astro.props;
+const { therapie, therapeutes, titre: Titre = "h3" } = Astro.props;
 const { title, icon, schedule, price, duration } = therapie.data;
-const groupes = creneauxParEnseignante(therapie, praticiennes);
+const groupes = creneauxParTherapeute(therapie, therapeutes);
 ---
 
 {
@@ -52,7 +52,7 @@ const groupes = creneauxParEnseignante(therapie, praticiennes);
   // Même construction que les lignes de ListeTherapies (titre, accroche en italique, prix à
   // droite), sur un fond caramel très léger qui signale le cours collectif.
   // Mobile : titre sur toute la largeur et pastille en haut à droite (comme la liste),
-  // puis créneaux et inscription par enseignante, prix et « Découvrir ».
+  // puis créneaux et inscription par thérapeute, prix et « Découvrir ».
   .encart {
     display: grid;
     grid-template-columns: 1fr auto;

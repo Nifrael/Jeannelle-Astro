@@ -9,32 +9,33 @@ import CreneauxCours from "@components/Therapies/CreneauxCours.astro";
 import LienFleche from "@components/UI/LienFleche.astro";
 import { adresseComplete } from "@data/coordonnees";
 import {
-  creneauxParEnseignante,
+  creneauxParTherapeute,
   descriptionTherapie,
   trierTherapies,
 } from "@lib/therapies";
 import { filAriane, graphe, service } from "@lib/donnees-structurees";
+import { lienTherapeute, trierTherapeutes } from "@lib/therapeutes";
 
 export async function getStaticPaths() {
   const therapies = trierTherapies(await getCollection("therapies"));
-  const praticiennes = await getCollection("praticiennes");
+  const therapeutes = await getCollection("therapeutes");
   return therapies.map((therapie) => ({
     params: { slug: therapie.id },
     props: {
       therapie,
-      // Praticiennes qui proposent cette thérapie (champ `therapies` de leur fiche).
-      praticiennes: praticiennes
-        .filter((praticienne) =>
-          praticienne.data.therapies.some(({ id }) => id === therapie.id),
-        )
-        .toSorted((a, b) => a.data.order - b.data.order),
-      creneaux: creneauxParEnseignante(therapie, praticiennes),
+      // Thérapeutes qui proposent cette thérapie (champ `therapies` de leur fiche).
+      therapeutes: trierTherapeutes(
+        therapeutes.filter((therapeute) =>
+          therapeute.data.therapies.some(({ id }) => id === therapie.id),
+        ),
+      ),
+      creneaux: creneauxParTherapeute(therapie, therapeutes),
       autres: therapies.filter((autre) => autre.id !== therapie.id).slice(0, 3),
     },
   }));
 }
 
-const { therapie, praticiennes, creneaux, autres } = Astro.props;
+const { therapie, therapeutes, creneaux, autres } = Astro.props;
 const { title, excerpt, duration, price, secondPrice, pack, image, schedule } =
   therapie.data;
 const { Content } = await render(therapie);
@@ -115,28 +116,26 @@ const infos = [
     </section>
 
     {
-      praticiennes.map((praticienne) => (
-        <article class="carte praticienne">
-          {praticienne.data.photo && (
+      therapeutes.map((therapeute) => (
+        <article class="carte therapeute">
+          {therapeute.data.photo && (
             <Image
-              src={praticienne.data.photo.src}
+              src={therapeute.data.photo.src}
               alt=""
               width={128}
               height={128}
               fit="cover"
-              class="praticienne__photo"
+              class="therapeute__photo"
             />
           )}
-          <div class="praticienne__texte">
-            <p class="libelle">Praticienne</p>
+          <div class="therapeute__texte">
+            <p class="libelle">Thérapeute</p>
             <h2>
-              {praticienne.data.link ? (
-                <a href={praticienne.data.link}>{praticienne.data.name}</a>
-              ) : (
-                praticienne.data.name
-              )}
+              <a href={lienTherapeute(therapeute)}>
+                {therapeute.data.name}
+              </a>
             </h2>
-            <p>{praticienne.data.role}</p>
+            <p>{therapeute.data.role}</p>
           </div>
         </article>
       ))
@@ -147,7 +146,7 @@ const infos = [
         schedule ? (
           <>
             <p class="libelle">Cours collectif</p>
-            {/* Pas de bouton « Prendre rendez-vous » : l'inscription dépend de l'enseignante. */}
+            {/* Pas de bouton « Prendre rendez-vous » : l'inscription dépend de qui anime le cours. */}
             <CreneauxCours groupes={creneaux} centre />
             <p>{adresseComplete}</p>
           </>
@@ -211,7 +210,7 @@ const infos = [
     background-color: var(--color-bg-cards);
   }
 
-  // Petit libellé au-dessus d'une valeur (Praticienne, Sur rendez-vous…).
+  // Petit libellé au-dessus d'une valeur (Thérapeute, Sur rendez-vous…).
   .libelle {
     font-size: var(--little-text);
     letter-spacing: 0.08em;
@@ -326,9 +325,9 @@ const infos = [
     padding: var(--espace-carte);
   }
 
-  // ----- Praticienne -----
+  // ----- Thérapeute -----
 
-  .praticienne {
+  .therapeute {
     position: relative;
     display: flex;
     align-items: center;
@@ -362,7 +361,7 @@ const infos = [
     }
   }
 
-  .praticienne__photo {
+  .therapeute__photo {
     flex-shrink: 0;
     width: 4rem;
     height: 4rem;
@@ -370,7 +369,7 @@ const infos = [
     object-fit: cover;
   }
 
-  .praticienne__texte {
+  .therapeute__texte {
     display: grid;
     gap: var(--espace-xs);
   }

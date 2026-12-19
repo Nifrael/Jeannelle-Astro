@@ -2,17 +2,22 @@
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 
-type Props = { praticienne: CollectionEntry<"praticiennes"> };
+import { lienTherapeute } from "@lib/therapeutes";
 
-const { praticienne } = Astro.props;
-const { name, role, photo, link } = praticienne.data;
+// `titre` : h3 sous un titre de section (accueil), h2 directement sous le h1 (page L'équipe).
+type Props = {
+  therapeute: CollectionEntry<"therapeutes">;
+  titre?: "h2" | "h3";
+};
+
+const { therapeute, titre: Titre = "h3" } = Astro.props;
+const { name, role, photo } = therapeute.data;
 
 // Sans photo, un monogramme : initiales du prénom et du nom.
 const initiales = name
   .split(" ")
   .map((mot) => mot[0])
   .join("");
-const externe = link?.startsWith("http") ?? false;
 ---
 
 <article class="carte">
@@ -32,22 +37,9 @@ const externe = link?.startsWith("http") ?? false;
     )
   }
   <div class="carte__texte">
-    <h3>
-      {
-        link ? (
-          <a
-            href={link}
-            target={externe ? "_blank" : undefined}
-            rel={externe ? "noopener" : undefined}
-          >
-            {name}
-            {externe && <span class="visually-hidden">(nouvel onglet)</span>}
-          </a>
-        ) : (
-          name
-        )
-      }
-    </h3>
+    <Titre class="carte__nom">
+      <a href={lienTherapeute(therapeute)}>{name}</a>
+    </Titre>
     <p>{role}</p>
   </div>
 </article>
@@ -106,7 +98,7 @@ const externe = link?.startsWith("http") ?? false;
     padding: var(--espace-l);
     color: var(--color-action-text);
 
-    h3 {
+    .carte__nom {
       font-size: var(--h3);
     }
 
@@ -137,7 +129,7 @@ const externe = link?.startsWith("http") ?? false;
     }
   }
 
-  .carte:has(a) {
+  .carte {
     @include survol {
       .carte__photo {
         transform: scale(1.03);

@@ -16,7 +16,7 @@ import planning from "@assets/images/cours/planning-yoga.jpg";
 const therapies = trierTherapies(await getCollection("therapies"));
 const cours = coursCollectifs(therapies);
 const individuelles = therapiesIndividuelles(therapies);
-const praticiennes = await getCollection("praticiennes");
+const therapeutes = await getCollection("therapeutes");
 ---
 
 <Layout
@@ -34,13 +34,13 @@ const praticiennes = await getCollection("praticiennes");
       cours.map((therapie) => (
         <EncartCours
           therapie={therapie}
-          praticiennes={praticiennes}
+          therapeutes={therapeutes}
           titre="h2"
         />
       ))
     }
     {
-      /* Affiche voulue par les enseignantes ; les horaires restent écrits dans les encarts. */
+      /* Affiche voulue par les thérapeutes ; les horaires restent écrits dans les encarts. */
     }
     <figure class="planning">
       <Image

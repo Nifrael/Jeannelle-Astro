@@ -1,0 +1,530 @@
+---
+import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
+import Layout from "@layouts/Layout.astro";
+import Prose from "@components/UI/Prose.astro";
+import Icone from "@components/UI/Icone.astro";
+import LienFleche from "@components/UI/LienFleche.astro";
+import Telephone from "@components/UI/Telephone.astro";
+import CreneauxCours from "@components/Therapies/CreneauxCours.astro";
+import bougie from "@assets/images/a-propos/bougie.jpg";
+import { adresseComplete } from "@data/coordonnees";
+import { trierTherapies } from "@lib/therapies";
+import {
+  filAriane,
+  graphe,
+  personne,
+  urlImage,
+} from "@lib/donnees-structurees";
+
+export async function getStaticPaths() {
+  const therapeutes = await getCollection("therapeutes");
+  const therapies = trierTherapies(await getCollection("therapies"));
+  return therapeutes.map((therapeute) => ({
+    params: { slug: therapeute.id },
+    props: {
+      therapeute,
+      // Ses thérapies (champ `therapies` de sa fiche), dans l'ordre du site, brouillons exclus.
+      therapies: therapies.filter((therapie) =>
+        therapeute.data.therapies.some(({ id }) => id === therapie.id),
+      ),
+    },
+  }));
+}
+
+const { therapeute, therapies } = Astro.props;
+const {
+  name,
+  role,
+  excerpt,
+  seoTitle,
+  photo,
+  links,
+  cover,
+  citation,
+  parcours,
+  closing,
+} = therapeute.data;
+const { Content } = await render(therapeute);
+// Présentation encore vide (texte pas encore fourni) : la section n'est pas affichée.
+const aUnePresentation = Boolean(therapeute.body?.trim());
+
+// Ses créneaux dans chaque cours collectif ; une séance individuelle se prend au téléphone.
+const propositions = therapies.map((therapie) => {
+  const slots = therapie.data.schedule?.find(
+    ({ teacher }) => teacher.id === therapeute.id,
+  )?.slots;
+  return { therapie, creneaux: slots ? [{ therapeute, slots }] : [] };
+});
+const surRendezVous = therapies.some((therapie) => !therapie.data.schedule);
+
+const donneesStructurees = graphe(
+  personne(
+    therapeute,
+    excerpt,
+    Astro.url,
+    photo && (await urlImage(photo.src, Astro.site!)),
+    Astro.site!,
+  ),
+  filAriane(
+    [
+      { nom: "Accueil", chemin: "/" },
+      { nom: "L'équipe", chemin: "/equipe/" },
+      { nom: name, chemin: Astro.url.pathname },
+    ],
+    Astro.site!,
+  ),
+);
+---
+
+<Layout
+  titre={seoTitle ?? `${name}, ${role.toLowerCase()} à Millas`}
+  description={excerpt}
+  image={photo}
+  donneesStructurees={donneesStructurees}
+>
+  {
+    /* Photo d'ouverture : toute la largeur du conteneur, comme l'ancienne page À propos. */
+  }
+  {
+    cover && (
+      <div class="ouverture container">
+        <figure class="ouverture__figure">
+          <Image
+            src={cover.src}
+            alt={cover.alt}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(width >= 1152px) 72rem, 100vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+          {citation && (
+            <blockquote class="citation">
+              <p>« {citation} »</p>
+            </blockquote>
+          )}
+        </figure>
+      </div>
+    )
+  }
+
+  <div class:list={["fiche", "container", { "fiche--apres-ouverture": cover }]}>
+    <header class="carte profil">
+      {
+        photo && (
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            widths={[320, 480, 640]}
+            sizes="(width >= 768px) 16rem, 20rem"
+            loading={cover ? "lazy" : "eager"}
+            class="profil__photo"
+          />
+        )
+      }
+      <div class="profil__texte">
+        <p class="libelle">{role}</p>
+        <h1>{name}</h1>
+        <p class="profil__accroche">{excerpt}</p>
+        {
+          links.length > 0 && (
+            <ul role="list" class="profil__liens">
+              {links.map((lien) => (
+                <li>
+                  <LienFleche href={lien.url} externe>
+                    {lien.label}
+                  </LienFleche>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </header>
+
+    {
+      citation && !cover && (
+        <blockquote class="citation">
+          <p>« {citation} »</p>
+        </blockquote>
+      )
+    }
+
+    {
+      aUnePresentation && (
+        <section class="carte contenu" aria-labelledby="presentation-titre">
+          <h2 id="presentation-titre">Présentation</h2>
+          <Prose justifie>
+            <Content />
+          </Prose>
+        </section>
+      )
+    }
+
+    {
+      parcours && (
+        <section class="carte parcours" aria-labelledby="parcours-titre">
+          <h2 id="parcours-titre">Parcours</h2>
+          <ol role="list" class="parcours__liste">
+            {parcours.map((etape) => (
+              <li>{etape}</li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    {
+      propositions.length > 0 && (
+        <section class="propositions" aria-labelledby="propositions-titre">
+          <h2 id="propositions-titre">Ses accompagnements</h2>
+          <ul role="list">
+            {propositions.map(({ therapie, creneaux }) => (
+              <li class="carte proposition">
+                <span class="proposition__icone">
+                  <Icone nom={therapie.data.icon} />
+                </span>
+                <div class="proposition__texte">
+                  <h3>
+                    <a href={`/therapies/${therapie.id}/`}>
+                      {therapie.data.title}
+                    </a>
+                  </h3>
+                  <p class="proposition__accroche">{therapie.data.excerpt}</p>
+                  {creneaux.length > 0 && (
+                    <CreneauxCours groupes={creneaux} sansNom />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      surRendezVous && (
+        <div class="carte rendez-vous">
+          <p class="libelle">Séances sur rendez-vous</p>
+          <p>{adresseComplete}</p>
+          <Telephone bouton taille="petite">
+            Prendre rendez-vous
+          </Telephone>
+        </div>
+      )
+    }
+  </div>
+
+  {
+    closing && (
+      <section class="mot-de-la-fin" aria-labelledby="mot-de-la-fin-titre">
+        <Image
+          src={bougie}
+          alt=""
+          widths={[640, 1280, 1920]}
+          sizes="100vw"
+          class="mot-de-la-fin__fond"
+        />
+        <div class="container">
+          <div class="mot-de-la-fin__carte">
+            <h2 id="mot-de-la-fin-titre">{closing.title}</h2>
+            {closing.text.map((paragraphe) => (
+              <p>{paragraphe}</p>
+            ))}
+            {closing.signature && (
+              <p class="mot-de-la-fin__signature">{closing.signature}</p>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Layout>
+
+<style lang="scss">
+  @use "@styles/config/variables" as *;
+  @use "@styles/config/mixin" as *;
+
+  // Même construction que la fiche thérapie : une colonne de cartes centrée, un seul axe.
+  .fiche {
+    display: grid;
+    gap: var(--espace-m);
+    max-width: calc(46rem + 2 * var(--gouttiere));
+    padding-block: var(--espace-l) var(--espace-section);
+  }
+
+  .carte {
+    border: 1px solid var(--color-border);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-bg-cards);
+  }
+
+  .libelle {
+    font-size: var(--little-text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  // ----- Profil -----
+
+  // Mobile : photo au-dessus du texte. Tablette : photo à gauche, texte à droite.
+  .profil {
+    display: grid;
+    gap: var(--espace-l);
+    padding: var(--espace-carte);
+  }
+
+  .profil__photo {
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border-radius: var(--rayon-m);
+  }
+
+  .profil__texte {
+    display: grid;
+    align-content: center;
+    gap: var(--espace-s);
+
+    h1 {
+      font-size: var(--h2);
+    }
+  }
+
+  .profil__accroche {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .profil__liens {
+    display: grid;
+    gap: var(--espace-xs);
+    margin-top: var(--espace-s);
+  }
+
+  // ----- Photo d'ouverture -----
+
+  // Grande photo, presque toute la hauteur de l'écran, comme sur l'ancienne page À propos.
+  // Mobile : la citation chevauche le bas de la photo. Tablette : posée dans son coin.
+  .ouverture {
+    padding-top: var(--espace-l);
+  }
+
+  .ouverture__figure {
+    position: relative;
+
+    img {
+      width: 100%;
+      height: 70svh;
+      object-fit: cover;
+      border-radius: var(--rayon-l);
+    }
+
+    .citation {
+      position: relative;
+      margin: calc(var(--espace-l) * -1) var(--espace-m) 0;
+    }
+  }
+
+  .fiche--apres-ouverture {
+    padding-top: var(--espace-m);
+  }
+
+  // ----- Citation -----
+
+  .citation {
+    padding: var(--espace-carte);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-bg-cards);
+    box-shadow: var(--shadow-m);
+
+    p {
+      font-family: var(--font-title);
+      font-size: var(--h4);
+      font-style: italic;
+      color: var(--color-action);
+    }
+  }
+
+  // ----- Présentation -----
+
+  .contenu {
+    display: grid;
+    gap: var(--espace-m);
+    padding: var(--espace-carte);
+
+    h2 {
+      font-size: var(--h4);
+    }
+  }
+
+  // ----- Parcours -----
+
+  .parcours {
+    display: grid;
+    gap: var(--espace-l);
+    padding: var(--espace-carte);
+
+    h2 {
+      font-size: var(--h4);
+    }
+  }
+
+  // Frise : une ligne verticale et une pastille par étape.
+  .parcours__liste {
+    display: grid;
+    gap: var(--espace-l);
+    margin-inline-start: var(--espace-xs);
+    border-inline-start: 2px solid var(--color-accent);
+
+    li {
+      position: relative;
+      padding-inline-start: var(--espace-l);
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0.45em;
+        left: -0.4375rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border: 2px solid var(--color-accent);
+        border-radius: var(--rayon-rond);
+        background-color: var(--color-bg-cards);
+      }
+    }
+  }
+
+  // ----- Accompagnements -----
+
+  .propositions {
+    display: grid;
+    gap: var(--espace-m);
+    margin-top: var(--espace-l);
+
+    h2 {
+      font-size: var(--h4);
+    }
+
+    > ul {
+      display: grid;
+      gap: var(--espace-m);
+    }
+  }
+
+  .proposition {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espace-m);
+    padding: var(--espace-carte);
+
+    h3 {
+      font-size: var(--h5);
+    }
+
+    h3 a {
+      color: var(--color-text);
+      text-decoration: none;
+      transition: color var(--transition);
+
+      @include survol {
+        color: var(--color-action);
+      }
+    }
+  }
+
+  .proposition__icone {
+    color: var(--color-action);
+    font-size: var(--h4);
+    line-height: 0;
+  }
+
+  .proposition__texte {
+    display: grid;
+    flex: 1;
+    gap: var(--espace-s);
+  }
+
+  .proposition__accroche {
+    font-size: var(--little-text);
+    color: var(--color-text-secondary);
+  }
+
+  // ----- Rendez-vous -----
+
+  .rendez-vous {
+    display: grid;
+    gap: var(--espace-s);
+    justify-items: center;
+    padding: var(--espace-carte);
+    text-align: center;
+  }
+
+  // ----- Mot de la fin -----
+
+  // Pleine largeur, sous la colonne : photo en fond, carte translucide par-dessus.
+  .mot-de-la-fin {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--espace-section);
+  }
+
+  .mot-de-la-fin__fond {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mot-de-la-fin__carte {
+    display: grid;
+    gap: var(--espace-m);
+    max-width: 38rem;
+    margin-inline: auto;
+    padding: var(--espace-xl) var(--espace-l);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-bg-translucent);
+    backdrop-filter: blur(20px);
+    text-align: center;
+  }
+
+  .mot-de-la-fin__signature {
+    font-family: var(--font-title);
+    font-size: var(--h3);
+    font-style: italic;
+    color: var(--color-action);
+  }
+
+  @include breakpoint-up($breakpoint-tablet) {
+    .ouverture__figure {
+      img {
+        height: 75svh;
+        object-position: bottom;
+      }
+
+      .citation {
+        position: absolute;
+        right: var(--espace-xl);
+        bottom: var(--espace-xl);
+        max-width: 26rem;
+        margin: 0;
+      }
+    }
+
+    .profil {
+      grid-template-columns: 16rem 1fr;
+    }
+  }
+
+  @include breakpoint-up($breakpoint-desktop) {
+    .mot-de-la-fin__carte {
+      padding: var(--espace-xxl);
+    }
+  }
+</style>
