@@ -34,3 +34,6 @@ CLAUDE.md
 
 # Audits et notes locales
 docs/
+
+# Cache local de Wrangler (Cloudflare)
+.wrangler/
