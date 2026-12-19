@@ -34,6 +34,6 @@ Un cours collectif accessible à tous les niveaux. Prévoyez une tenue
 confortable et votre petite serviette.
 
 <!-- À VALIDER PAR LA CLIENTE : les horaires ne sont plus écrits ici mais affichés sous
-le texte, avec la façon de s'inscrire auprès de chaque enseignante. -->
+le texte, avec la façon de s'inscrire auprès de chaque thérapeute. -->
 Les cours ont lieu le mercredi et le vendredi : retrouvez les horaires et la
 façon de vous inscrire ci-dessous.

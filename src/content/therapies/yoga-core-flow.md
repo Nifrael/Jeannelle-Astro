@@ -10,8 +10,8 @@ schedule:
   - teacher: "cassandra"
     slots: ["Mardi · 12h", "Mercredi · 18h15"]
 image:
-  src: "../../assets/images/lieu/salle-yoga.jpg"
-  alt: "Grande salle de yoga aux murs de pierre, tapis et coussins rouges disposés au sol"
+  src: "../../assets/images/lieu/salle-yoga-briques.jpg"
+  alt: "Salle de yoga lumineuse aux murs de galets, tapis gris et briques de liège alignés"
 order: 7
 ---
 

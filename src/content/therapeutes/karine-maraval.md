@@ -1,6 +1,8 @@
 ---
 name: "Karine Maraval"
-role: "Fondatrice"
+role: "Fondatrice & Thérapeute"
+seoTitle: "Karine Maraval, infirmière et naturopathe à Millas"
+excerpt: "Infirmière, naturopathe et réflexologue, Karine a fondé Jeannelle à Millas en 2024."
 photo:
   src: "../../assets/images/equipe/karine-maraval-portrait.jpg"
   alt: "Portrait de Karine Maraval, fondatrice de Jeannelle"
@@ -12,12 +14,55 @@ therapies:
     "yin-yoga",
     "massage-amma",
   ]
-link: "/a-propos/"
 booking:
   condition: "jusqu'à la veille"
 order: 1
+cover:
+  src: "../../assets/images/a-propos/interieur.jpg"
+  alt: "Vue plongeante sur la salle de Jeannelle : parquet, fauteuils et suspensions en rotin"
+citation: "Préparez votre temps, pour vous j'ai tout le mien."
+parcours:
+  - "Infirmière diplômée d'État"
+  - "Infirmière sapeur-pompier"
+  - "Naturopathe et réflexologue"
+  - "Diplôme universitaire de nutrition et micronutrition en sport et santé"
+  - "Formation en maïeusthésie (niveau 4 pro)"
+  - "Stages et perfectionnement en aromathérapie"
+  - "Stages et perfectionnement en réflexologie (palmaire, viscérale, sensitive, énergétique chinoise)"
+  - "Formations Yin Yoga et Yoga"
+  - "Formation au massage Amma" # [À VALIDER] intitulé exact de la formation
+closing:
+  title: "Un dernier mot…"
+  text:
+    - "Enfin, un clin d'œil particulier et précieux à celles et ceux avec qui je suis connectée d'âme à âme depuis tant d'années. Vos présences subtiles m'aident…"
+    - "Merci d'être là, à mes côtés, sur mon épaule et dans mon cœur."
+  signature: "…Jeannelle, c'est vous."
 ---
 
-Infirmière diplômée d'État, Karine a passé huit ans à se former, pratiquer et
-chercher avant d'ouvrir Jeannelle en 2024. Elle accompagne le corps, le mental et
-l'énergie avec la même écoute.
+8 ans à me former, à pratiquer, tester, chercher, recommencer, solutionner,
+recommencer encore, perfectionner… Et ce dans le but de devenir ma propre
+thérapeute… Pour mon corps, mon mental, et mon énergie.
+
+**C'est aujourd'hui chose faite.**
+
+Le corps est une merveilleuse machine, bien orchestrée. Et comme l'esprit, il
+vient nous parler de manière subtile, parfois maladroite.
+
+Écouter, entendre, comprendre… J'ai eu à cœur d'affiner cette sensibilité pour
+faire alliance avec le corps et l'esprit.
+
+### Pourquoi ?
+
+Pour me connaître, me respecter et gérer au mieux ce qui me traverse.
+
+**Être en paix, en santé, en vitalité.**
+
+Avec joie, reconnaissance et enthousiasme, Jeannelle est là, depuis l'année 2024,
+pour celles et ceux qui partagent la même aspiration d'être en pleine possession
+de leur énergie, de leur stabilité et de leur authenticité.
+
+Merci à celles et ceux qui m'ont encouragée, accompagnée pour mener à bien ce
+projet d'ouverture.
+
+Merci à vous d'avoir pris le temps de me lire et peut-être viendrez-vous honorer
+le lieu de votre présence.
