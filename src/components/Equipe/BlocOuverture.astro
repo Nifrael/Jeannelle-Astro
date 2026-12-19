@@ -32,7 +32,7 @@ const { photo, citation } = Astro.props;
   @use "@styles/config/variables" as *;
   @use "@styles/config/mixin" as *;
 
-  // Remonte sur le bas de l'en-tête de page, comme l'ancienne page À propos.
+  // Remonte sur le bas de l'en-tête de page (marge négative).
   // Mobile : la citation chevauche le bas de la photo. Tablette : posée dans son coin.
   .ouverture {
     position: relative;

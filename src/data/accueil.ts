@@ -8,7 +8,7 @@ export const presentation = {
     "Jeannelle est un centre de thérapeutes à votre écoute, au cœur du village de Millas.",
     "Un endroit cosy et authentique, entre pierre, brique et bois, où l'on prend le temps : de vous recevoir, de vous écouter, de comprendre ce que le corps et l'esprit cherchent à dire.",
   ],
-  // [À VALIDER] les trois piliers, tirés de la page À propos (« le corps, le mental et l'énergie »).
+  // [À VALIDER] les trois piliers, tirés du texte de Karine (« le corps, le mental et l'énergie »).
   piliers: [
     {
       icone: "feuille",

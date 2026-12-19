@@ -1,4 +1,4 @@
-// Textes de la page L'équipe (/equipe/). Les fiches viennent de src/content/equipe/.
+// Textes de la page L'équipe (/equipe/). Les fiches viennent de src/content/therapeutes/.
 // <!-- À VALIDER PAR LA CLIENTE -->
 export const pageEquipe = {
   surtitre: "L'équipe",

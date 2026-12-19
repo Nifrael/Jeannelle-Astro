@@ -15,9 +15,8 @@ $rose: rgb(
 ); // utilisé à 30 % d'opacité, comme avant (--main-color)
 $rose-clair: rgb(255, 249, 249); // ancien --main-color-full-opacity
 $gris: #5b5b5b; // ancien --text-primary-color
-// Ancien --important-color. Contraste 2,4:1 sur le fond : insuffisant pour du texte (AA = 4,5:1).
-// Une version foncée est à décider avec Julien : en attendant, c'est la couleur d'action.
 $caramel: #cf9a71;
+$caramel-fonce: #975f33;
 // Ajout validé par Julien : uniquement pour assombrir une photo (voile), jamais pour du texte.
 $noir: #000000;
 
@@ -37,7 +36,7 @@ $noir: #000000;
   --color-text-secondary: #{$gris};
 
   // Actions (liens, boutons)
-  --color-action: #{$caramel};
+  --color-action: #{$caramel-fonce};
   --color-action-hover: #{$gris};
   --color-action-text: #{$blanc};
   --color-action-soft: #{rgba($caramel, 0.08)};

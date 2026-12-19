@@ -22,6 +22,7 @@ const { photos, citation } = Astro.props;
           widths={[480, 720, 960]}
           sizes="(width >= 768px) 36rem, 100vw"
           loading={index === 0 ? "eager" : "lazy"}
+          fetchpriority={index === 0 ? "high" : undefined}
         />
         {citation && index === photos.length - 1 && (
           <blockquote>

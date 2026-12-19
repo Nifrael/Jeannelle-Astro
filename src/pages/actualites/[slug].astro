@@ -57,11 +57,7 @@ const donneesStructurees = graphe(
   image={image}
   donneesStructurees={donneesStructurees}
 >
-  <EnTetePage
-    titre={title}
-    surtitre={libellesCategorie[category]}
-    retour={{ href: "/actualites/", texte: "Toutes les actualités" }}
-  >
+  <EnTetePage titre={title} surtitre={libellesCategorie[category]}>
     <div class="infos">
       {
         date && (

@@ -7,6 +7,7 @@ import Telephone from "@components/UI/Telephone.astro";
 import Icone from "@components/UI/Icone.astro";
 import {
   adresse,
+  adresseComplete,
   email,
   horaires,
   itineraire,
@@ -18,7 +19,7 @@ import carte from "@assets/images/lieu/carte-millas.png";
 
 <Layout
   titre="Contact et accès à Millas (66)"
-  description={`Prendre rendez-vous chez Jeannelle : ${telephone.affiche}. ${adresse.rue}, ${adresse.codePostal} ${adresse.ville}.`}
+  description={`Prendre rendez-vous chez Jeannelle : ${telephone.affiche}. ${adresseComplete}.`}
 >
   <EnTetePage titre="Contact et accès" surtitre="Prendre rendez-vous">
     <p>

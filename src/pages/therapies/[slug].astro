@@ -6,7 +6,6 @@ import Prose from "@components/UI/Prose.astro";
 import Telephone from "@components/UI/Telephone.astro";
 import Icone from "@components/UI/Icone.astro";
 import Planning from "@components/Therapies/Planning.astro";
-import LienFleche from "@components/UI/LienFleche.astro";
 import { adresseComplete } from "@data/coordonnees";
 import { descriptionTherapie, seances, trierTherapies } from "@lib/therapies";
 import { filAriane, graphe, service } from "@lib/donnees-structurees";
@@ -65,8 +64,6 @@ const infos = [
   donneesStructurees={donneesStructurees}
 >
   <div class="therapie container">
-    <LienFleche href="/therapies/" retour>Toutes les thérapies</LienFleche>
-
     {/* Carte photo : titre et accroche posés en bas, sur un dégradé. */}
     <header
       class:list={["carte", "couverture", { "couverture--sans-photo": !image }]}

@@ -37,7 +37,7 @@ const therapies = defineCollection({
       pack: z.string().optional(),
       // Cours collectif à horaires fixes : créneaux regroupés par thérapeute, car chacun et
       // chacune prend ses inscriptions à sa façon (champ `booking` de sa fiche).
-      // Affiché en encart sur l'accueil et dans la carte rendez-vous de la fiche.
+      // Lu par `seances()` (lib/therapies.ts) : page Planning, fiche du cours, page du ou de la thérapeute.
       schedule: z
         .array(
           z.object({

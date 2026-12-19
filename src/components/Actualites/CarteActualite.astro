@@ -73,9 +73,12 @@ const externe = Boolean(externalUrl);
 <style lang="scss">
   @use "@styles/config/mixin" as *;
 
-  @mixin mise-en-avant {
-    box-shadow: var(--shadow-m);
-    transform: translateY(-2px);
+  // Viser la carte (souris ou clavier) fait glisser la flèche de « Lire la suite », comme les
+  // liens fléchés du site. La carte elle-même ne bouge pas.
+  @mixin fleche-active {
+    .carte__action :global(.icone) {
+      transform: translateX(3px);
+    }
   }
 
   .carte {
@@ -86,16 +89,13 @@ const externe = Boolean(externalUrl);
     border: 1px solid var(--color-border);
     border-radius: var(--rayon-l);
     background-color: var(--color-bg-cards);
-    transition:
-      box-shadow var(--transition),
-      transform var(--transition);
 
     @include survol {
-      @include mise-en-avant;
+      @include fleche-active;
     }
 
     &:has(:focus-visible) {
-      @include mise-en-avant;
+      @include fleche-active;
     }
   }
 
@@ -196,6 +196,10 @@ const externe = Boolean(externalUrl);
     margin-top: var(--espace-s);
     font-weight: 500;
     color: var(--color-action);
+
+    :global(.icone) {
+      transition: transform var(--transition);
+    }
   }
 
   .carte--passee .carte__image img {

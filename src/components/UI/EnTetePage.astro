@@ -1,26 +1,16 @@
 ---
 import Surtitre from "@components/UI/Surtitre.astro";
-import LienFleche from "@components/UI/LienFleche.astro";
 
 type Props = {
   titre: string;
   surtitre?: string;
-  // Lien vers la page parente, sur les pages de détail.
-  retour?: { href: string; texte: string };
 };
 
-const { titre, surtitre, retour } = Astro.props;
+const { titre, surtitre } = Astro.props;
 ---
 
 <header class="en-tete-page">
   <div class="container">
-    {
-      retour && (
-        <LienFleche href={retour.href} retour>
-          {retour.texte}
-        </LienFleche>
-      )
-    }
     {surtitre && <Surtitre>{surtitre}</Surtitre>}
     <h1>{titre}</h1>
     {
