@@ -17,26 +17,44 @@ therapies:
 booking:
   condition: "jusqu'à la veille"
 order: 1
-cover:
-  src: "../../assets/images/a-propos/interieur.jpg"
-  alt: "Vue plongeante sur la salle de Jeannelle : parquet, fauteuils et suspensions en rotin"
 citation: "Préparez votre temps, pour vous j'ai tout le mien."
-parcours:
-  - "Infirmière diplômée d'État"
-  - "Infirmière sapeur-pompier"
-  - "Naturopathe et réflexologue"
-  - "Diplôme universitaire de nutrition et micronutrition en sport et santé"
-  - "Formation en maïeusthésie (niveau 4 pro)"
-  - "Stages et perfectionnement en aromathérapie"
-  - "Stages et perfectionnement en réflexologie (palmaire, viscérale, sensitive, énergétique chinoise)"
-  - "Formations Yin Yoga et Yoga"
-  - "Formation au massage Amma" # [À VALIDER] intitulé exact de la formation
-closing:
-  title: "Un dernier mot…"
-  text:
-    - "Enfin, un clin d'œil particulier et précieux à celles et ceux avec qui je suis connectée d'âme à âme depuis tant d'années. Vos présences subtiles m'aident…"
-    - "Merci d'être là, à mes côtés, sur mon épaule et dans mon cœur."
-  signature: "…Jeannelle, c'est vous."
+sections:
+  - type: ouverture
+    photo:
+      src: "../../assets/images/a-propos/interieur.jpg"
+      alt: "Vue plongeante sur la salle de Jeannelle : parquet, fauteuils et suspensions en rotin"
+  - type: presentation
+    title: "Qui suis-je ?"
+  # [À VALIDER] titre et texte d'introduction des accompagnements.
+  - type: pratiques
+    title: "Mes accompagnements"
+    text: "Plusieurs approches complémentaires, pour prendre soin du corps, du mental et de l'énergie."
+  # [À VALIDER] titre et texte rédigés sans Karine.
+  - type: creneaux
+    title: "Mes cours de yin yoga"
+    text: "Des cours collectifs dans la salle de yoga de Jeannelle, accessibles à tous."
+  - type: parcours
+    title: "Mon parcours"
+    items:
+      - "Infirmière diplômée d'État"
+      - "Infirmière sapeur-pompier"
+      - "Naturopathe et réflexologue"
+      - "Diplôme universitaire de nutrition et micronutrition en sport et santé"
+      - "Formation en maïeusthésie (niveau 4 pro)"
+      - "Stages et perfectionnement en aromathérapie"
+      - "Stages et perfectionnement en réflexologie (palmaire, viscérale, sensitive, énergétique chinoise)"
+      - "Formations Yin Yoga et Yoga"
+      - "Formation au massage Amma" # [À VALIDER] intitulé exact de la formation
+  # [À VALIDER] texte d'invitation.
+  - type: appel
+    title: "Envie de prendre rendez-vous ?"
+    text: "Un simple appel suffit : nous choisirons ensemble l'accompagnement qui vous convient."
+  - type: mot
+    title: "Un dernier mot…"
+    text:
+      - "Enfin, un clin d'œil particulier et précieux à celles et ceux avec qui je suis connectée d'âme à âme depuis tant d'années. Vos présences subtiles m'aident…"
+      - "Merci d'être là, à mes côtés, sur mon épaule et dans mon cœur."
+    signature: "…Jeannelle, c'est vous."
 ---
 
 8 ans à me former, à pratiquer, tester, chercher, recommencer, solutionner,
