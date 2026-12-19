@@ -29,25 +29,115 @@ export function therapiesIndividuelles(therapies: Therapie[]): Therapie[] {
 
 type Therapeute = CollectionEntry<"therapeutes">;
 
-export type GroupeCreneaux = { therapeute: Therapeute; slots: string[] };
+const JOURS = [
+  "lundi",
+  "mardi",
+  "mercredi",
+  "jeudi",
+  "vendredi",
+  "samedi",
+  "dimanche",
+];
 
-// Créneaux d'un cours collectif avec la fiche de la ou du thérapeute qui l'anime (qui porte la façon de
-// s'inscrire). La référence est déjà vérifiée au build ; l'erreur ne sert qu'à TypeScript.
-export function creneauxParTherapeute(
-  therapie: Therapie,
-  therapeutes: Therapeute[],
-): GroupeCreneaux[] {
-  return (therapie.data.schedule ?? []).map(({ teacher, slots }) => {
-    const therapeute = therapeutes.find(({ id }) => id === teacher.id);
-    if (!therapeute)
-      throw new Error(`Thérapeute introuvable : ${teacher.id}`);
-    return { therapeute, slots };
-  });
+// « 10h45 » → 645 minutes, pour trier les créneaux d'un même jour.
+function minutes(time: string): number {
+  const [heures, mins] = time.split("h");
+  return Number(heures) * 60 + Number(mins || 0);
 }
 
-// Nom court d'un cours, sans le suffixe du titre (« Yin Yoga — Cours Collectif » → « Yin Yoga »).
-export function nomCours({ data }: Therapie): string {
-  return data.title.replace(/\s+—\s+Cours Collectif$/, "");
+// Fiche du ou de la thérapeute d'un créneau. La référence est déjà vérifiée au build ;
+// l'erreur ne sert qu'à TypeScript.
+function trouverTherapeute(id: string, therapeutes: Therapeute[]): Therapeute {
+  const therapeute = therapeutes.find((t) => t.id === id);
+  if (!therapeute) throw new Error(`Thérapeute introuvable : ${id}`);
+  return therapeute;
+}
+
+// Une séance du planning : un cours, un jour, une heure, une personne.
+export type Seance = {
+  jour: string;
+  heure: string;
+  therapie: Therapie;
+  therapeute: Therapeute;
+};
+
+// Toutes les séances des cours collectifs, triées par jour puis par heure. Filtres facultatifs :
+// un seul cours (fiche du cours) ou une seule personne (sa page).
+export function seances(
+  therapies: Therapie[],
+  therapeutes: Therapeute[],
+  filtre: { therapie?: string; therapeute?: string } = {},
+): Seance[] {
+  return therapies
+    .filter(({ id }) => !filtre.therapie || id === filtre.therapie)
+    .flatMap((therapie) =>
+      (therapie.data.schedule ?? []).flatMap(({ teacher, slots }) =>
+        slots.map(({ day, time }) => ({
+          jour: day,
+          heure: time,
+          therapie,
+          therapeute: trouverTherapeute(teacher.id, therapeutes),
+        })),
+      ),
+    )
+    .filter(
+      ({ therapeute }) =>
+        !filtre.therapeute || therapeute.id === filtre.therapeute,
+    )
+    .toSorted(
+      (a, b) =>
+        JOURS.indexOf(a.jour) - JOURS.indexOf(b.jour) ||
+        minutes(a.heure) - minutes(b.heure),
+    );
+}
+
+// Séances regroupées par jour (déjà triées), pour une ligne par jour.
+export function seancesParJour(
+  liste: Seance[],
+): { jour: string; seances: Seance[] }[] {
+  const jours = [...new Set(liste.map(({ jour }) => jour))];
+  return jours.map((jour) => ({
+    jour,
+    seances: liste.filter((seance) => seance.jour === jour),
+  }));
+}
+
+// « Karine et Cassandra » : prénoms des thérapeutes qui proposent ces thérapies (champ `therapies`
+// de leur fiche), dans l'ordre de l'équipe.
+export function avecQui(
+  therapies: Therapie[],
+  therapeutes: Therapeute[],
+): string {
+  const prenoms = therapeutes
+    .filter(({ data }) =>
+      data.therapies.some(({ id }) => therapies.some((t) => t.id === id)),
+    )
+    .toSorted((a, b) => a.data.order - b.data.order)
+    .map(({ data }) => data.name.split(" ")[0]);
+  return prenoms.length > 1
+    ? `${prenoms.slice(0, -1).join(", ")} et ${prenoms.at(-1)}`
+    : prenoms.join("");
+}
+
+// Même chose pour chaque thérapie d'une liste : { "yin-yoga": "Karine et Cassandra", … }.
+export function avecParTherapie(
+  therapies: Therapie[],
+  therapeutes: Therapeute[],
+): Record<string, string> {
+  return Object.fromEntries(
+    therapies.map((therapie) => [
+      therapie.id,
+      avecQui([therapie], therapeutes),
+    ]),
+  );
+}
+
+// Thérapeutes présents dans une liste de séances, dans l'ordre de l'équipe.
+export function therapeutesDesSeances(liste: Seance[]): Therapeute[] {
+  const parId = new Map(
+    liste.map(({ therapeute }) => [therapeute.id, therapeute]),
+  );
+  return [...parId.values()].toSorted((a, b) => a.data.order - b.data.order);
 }
 
 // Tarif commun à tous les cours, s'il y en a un (sinon chaque fiche donne le sien).

@@ -18,6 +18,20 @@ export type Espace = {
   photos: Photo[];
 };
 
+// Haut de la page Le lieu, pour tout le monde. [À VALIDER] textes rédigés sans Karine.
+export const lieu = {
+  surtitre: "Le lieu",
+  titre: "Un lieu pour se poser",
+  texte: [
+    "Au cœur du village de Millas, Jeannelle vous accueille dans une ancienne bâtisse où la pierre, la brique et le bois donnent le ton.",
+    "Deux cabinets de consultation, une salle de formation et un grand espace de yoga : chaque pièce a été pensée pour que l'on s'y sente bien, au calme.",
+  ],
+  seoTitre: "Le lieu : centre de thérapeutes et salles à louer à Millas",
+  seoDescription:
+    "Jeannelle, centre de thérapeutes au cœur de Millas : cabinets de consultation, salle de formation et espace yoga, aussi à louer pour les thérapeutes.",
+};
+
+// Partie location de la page Le lieu, reprise en aperçu sur l'accueil.
 export const introduction = {
   surtitre: "Vous êtes thérapeute ?",
   titre: "Partageons ce lieu",
@@ -55,10 +69,7 @@ export const espaces: Espace[] = [
     usage: "Formations, conférences, ateliers",
     texte:
       "Il vous est possible de réserver le local pour vos formations, vos conférences, vos évènements…",
-    details: [
-      "Espace tisanerie",
-      "Idéale pour les petits groupes",
-    ],
+    details: ["Espace tisanerie", "Idéale pour les petits groupes"],
     photos: [
       {
         src: salleFormation,

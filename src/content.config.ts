@@ -30,7 +30,8 @@ const therapies = defineCollection({
       seoTitle: z.string().optional(),
       seoDescription: z.string().optional(),
       icon: iconeTherapie,
-      duration: z.string().optional(),
+      // Obligatoire : affichée à côté du tarif partout (cartes, fiche).
+      duration: z.string(),
       price: z.string().optional(),
       secondPrice: z.string().optional(),
       pack: z.string().optional(),
@@ -41,7 +42,28 @@ const therapies = defineCollection({
         .array(
           z.object({
             teacher: reference("therapeutes"),
-            slots: z.array(z.string()).min(1),
+            // Un créneau = un jour et une heure (« 10h45 », « 12h ») : le planning les trie.
+            slots: z
+              .array(
+                z.object({
+                  day: z.enum([
+                    "lundi",
+                    "mardi",
+                    "mercredi",
+                    "jeudi",
+                    "vendredi",
+                    "samedi",
+                    "dimanche",
+                  ]),
+                  time: z
+                    .string()
+                    .regex(
+                      /^\d{1,2}h(\d{2})?$/,
+                      "Heure au format 10h45 ou 12h",
+                    ),
+                }),
+              )
+              .min(1),
           }),
         )
         .min(1)
@@ -83,27 +105,66 @@ const therapeutes = defineCollection({
       role: z.string(),
       // Une phrase : sous le nom sur sa page, et texte de référencement (Google).
       excerpt: z.string(),
+      // `false` : pas de page à son nom, seulement sa carte dans l'équipe, qui mène alors à son
+      // premier lien (`links`), ou nulle part s'il n'y en a pas.
+      page: z.boolean().default(true),
       // Titre de l'onglet et de Google. Sans lui : « Nom, rôle à Millas ».
       seoTitle: z.string().optional(),
-      // Blocs facultatifs de sa page, affichés seulement s'ils sont remplis.
-      // `cover` : photo d'ouverture, en haut de sa page, avec la citation posée dessus.
-      cover: photo(image).optional(),
+      // Phrase de la thérapeute. Celle de Karine est aussi la phrase du héro de l'accueil.
       citation: z.string().optional(),
-      parcours: z.array(z.string()).optional(),
-      // Mot de la fin, sur fond de photo (« Un dernier mot… »). Un paragraphe par ligne.
-      closing: z
-        .object({
-          title: z.string(),
-          text: z.array(z.string()).min(1),
-          signature: z.string().optional(),
-        })
+      // Blocs de sa page, dans l'ordre voulu (composants src/components/Equipe/Bloc*.astro).
+      // Sans `sections` : présentation, accompagnements, prise de rendez-vous.
+      sections: z
+        .array(
+          z.discriminatedUnion("type", [
+            // Grande photo, avec la citation posée dessus.
+            z.object({ type: z.literal("ouverture"), photo: photo(image) }),
+            // Deux photos côte à côte, la citation posée sur la seconde.
+            z.object({
+              type: z.literal("photos"),
+              photos: z.array(photo(image)).min(1).max(2),
+            }),
+            // Corps du Markdown, avec le portrait en galet.
+            z.object({ type: z.literal("presentation"), title: z.string() }),
+            // Ses thérapies (champ `therapies`). `cartes` : avec ses créneaux de cours ;
+            // `colonnes` : présentation légère, icône, nom et accroche.
+            z.object({
+              type: z.literal("pratiques"),
+              title: z.string(),
+              text: z.string().optional(),
+              variant: z.enum(["cartes", "colonnes"]).default("cartes"),
+            }),
+            // Ses cours collectifs : tarif, créneaux et inscription, une carte par cours.
+            z.object({
+              type: z.literal("creneaux"),
+              title: z.string(),
+              text: z.string().optional(),
+            }),
+            z.object({
+              type: z.literal("parcours"),
+              title: z.string(),
+              items: z.array(z.string()).min(1),
+            }),
+            // Prise de rendez-vous : lien `booking.url` s'il existe, sinon téléphone du centre.
+            z.object({
+              type: z.literal("appel"),
+              title: z.string(),
+              text: z.string().optional(),
+            }),
+            // Mot de la fin, sur fond de photo. Un paragraphe par ligne.
+            z.object({
+              type: z.literal("mot"),
+              title: z.string(),
+              text: z.array(z.string()).min(1),
+              signature: z.string().optional(),
+            }),
+          ]),
+        )
         .optional(),
       photo: photo(image).optional(),
       therapies: z.array(reference("therapies")).default([]),
       // Site personnel, réseaux sociaux : affichés sur sa page (/equipe/<id>/).
-      links: z
-        .array(z.object({ label: z.string(), url: z.url() }))
-        .default([]),
+      links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
       // Inscription aux cours collectifs. Sans `url` : téléphone du centre
       // (src/data/coordonnees.ts). Avec `url` : lien propre au ou à la thérapeute (Instagram…).
       booking: z
