@@ -1,21 +1,22 @@
 ---
-// Encart unique de l'accueil : résume les cours collectifs. Chaque pastille mène à la fiche
-// du cours (créneaux, inscription) ; le lien du pied, à la page Thérapies (tous les cours et
-// l'affiche du planning).
-// Même apparence que EncartCours, en plus court.
+// Encart unique de l'accueil : résume les cours collectifs, sans horaires. Chaque pastille mène
+// à la fiche du cours ; le lien du pied, à la page Planning (horaires et inscriptions).
+// Même apparence que les cours de la page Thérapies (ListeTherapies, variante `cours`).
 import type { CollectionEntry } from "astro:content";
 import Icone from "@components/UI/Icone.astro";
 import Pastille from "@components/UI/Pastille.astro";
 import LienFleche from "@components/UI/LienFleche.astro";
-import { nomCours, tarifCommun } from "@lib/therapies";
+import { tarifCommun } from "@lib/therapies";
 
 type Props = {
   cours: CollectionEntry<"therapies">[];
   titre: string;
   texte: string;
+  // « Karine et Cassandra ».
+  avec: string;
 };
 
-const { cours, titre, texte } = Astro.props;
+const { cours, titre, texte, avec } = Astro.props;
 const tarif = tarifCommun(cours);
 ---
 
@@ -33,10 +34,11 @@ const tarif = tarifCommun(cours);
         <ul role="list" class="encart__pastilles">
           {cours.map((un) => (
             <li>
-              <Pastille href={`/therapies/${un.id}/`}>{nomCours(un)}</Pastille>
+              <Pastille href={`/therapies/${un.id}/`}>{un.data.title}</Pastille>
             </li>
           ))}
         </ul>
+        {avec && <p class="encart__avec">avec {avec}</p>}
       </div>
       <div class="encart__pied">
         {tarif && (
@@ -44,7 +46,7 @@ const tarif = tarifCommun(cours);
             <span class="encart__prix">{tarif}</span> le cours
           </p>
         )}
-        <LienFleche href="/therapies/">Horaires et inscriptions</LienFleche>
+        <LienFleche href="/planning/">Voir le planning</LienFleche>
       </div>
     </aside>
   )
@@ -54,7 +56,7 @@ const tarif = tarifCommun(cours);
   @use "@styles/config/variables" as *;
   @use "@styles/config/mixin" as *;
 
-  // Reprend la construction de EncartCours : fond caramel très léger, pastille d'icône,
+  // Fond caramel très léger, pastille d'icône,
   // pied avec le prix et le lien (à droite à partir de la tablette).
   .encart {
     display: grid;
@@ -102,6 +104,11 @@ const tarif = tarifCommun(cours);
     color: var(--color-text-secondary);
   }
 
+  .encart__avec {
+    font-size: var(--little-text);
+    font-weight: 600;
+  }
+
   .encart__pastilles {
     display: flex;
     flex-wrap: wrap;
@@ -129,7 +136,7 @@ const tarif = tarifCommun(cours);
     color: var(--color-action);
   }
 
-  // Viser le lien remplit la pastille d'icône, comme dans EncartCours.
+  // Viser le lien remplit la pastille d'icône, comme dans ListeTherapies.
   @mixin icone-active {
     .encart__icone {
       background-color: var(--color-action);

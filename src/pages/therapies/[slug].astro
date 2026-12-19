@@ -5,14 +5,10 @@ import Layout from "@layouts/Layout.astro";
 import Prose from "@components/UI/Prose.astro";
 import Telephone from "@components/UI/Telephone.astro";
 import Icone from "@components/UI/Icone.astro";
-import CreneauxCours from "@components/Therapies/CreneauxCours.astro";
+import Planning from "@components/Therapies/Planning.astro";
 import LienFleche from "@components/UI/LienFleche.astro";
 import { adresseComplete } from "@data/coordonnees";
-import {
-  creneauxParTherapeute,
-  descriptionTherapie,
-  trierTherapies,
-} from "@lib/therapies";
+import { descriptionTherapie, seances, trierTherapies } from "@lib/therapies";
 import { filAriane, graphe, service } from "@lib/donnees-structurees";
 import { lienTherapeute, trierTherapeutes } from "@lib/therapeutes";
 
@@ -29,13 +25,14 @@ export async function getStaticPaths() {
           therapeute.data.therapies.some(({ id }) => id === therapie.id),
         ),
       ),
-      creneaux: creneauxParTherapeute(therapie, therapeutes),
+      // Séances du cours (cours collectifs seulement).
+      seancesCours: seances([therapie], therapeutes),
       autres: therapies.filter((autre) => autre.id !== therapie.id).slice(0, 3),
     },
   }));
 }
 
-const { therapie, therapeutes, creneaux, autres } = Astro.props;
+const { therapie, therapeutes, seancesCours, autres } = Astro.props;
 const { title, excerpt, duration, price, secondPrice, pack, image, schedule } =
   therapie.data;
 const { Content } = await render(therapie);
@@ -88,6 +85,7 @@ const infos = [
         )
       }
       <div class="couverture__texte">
+        {schedule && <p class="couverture__surtitre">Cours collectif</p>}
         <h1>{title}</h1>
         <p>{excerpt}</p>
       </div>
@@ -115,52 +113,73 @@ const infos = [
       <Prose justifie><Content /></Prose>
     </section>
 
+    {/* Qui anime : une seule carte, une personne ou plusieurs. */}
     {
-      therapeutes.map((therapeute) => (
-        <article class="carte therapeute">
-          {therapeute.data.photo && (
-            <Image
-              src={therapeute.data.photo.src}
-              alt=""
-              width={128}
-              height={128}
-              fit="cover"
-              class="therapeute__photo"
-            />
-          )}
-          <div class="therapeute__texte">
-            <p class="libelle">Thérapeute</p>
-            <h2>
-              <a href={lienTherapeute(therapeute)}>
-                {therapeute.data.name}
-              </a>
-            </h2>
-            <p>{therapeute.data.role}</p>
-          </div>
-        </article>
-      ))
+      therapeutes.length > 0 && (
+        <section class="carte avec" aria-labelledby="avec-titre">
+          <h2 id="avec-titre" class="libelle">
+            Avec
+          </h2>
+          <ul role="list" class="avec__liste">
+            {therapeutes.map((therapeute) => {
+              const lien = lienTherapeute(therapeute);
+              return (
+                <li class="avec__personne">
+                  {therapeute.data.photo && (
+                    <Image
+                      src={therapeute.data.photo.src}
+                      alt=""
+                      width={128}
+                      height={128}
+                      fit="cover"
+                      class="avec__photo"
+                    />
+                  )}
+                  {lien ? (
+                    <a
+                      href={lien.href}
+                      target={lien.externe ? "_blank" : undefined}
+                      rel={lien.externe ? "noopener" : undefined}
+                    >
+                      {therapeute.data.name}
+                      {lien.externe && (
+                        <span class="visually-hidden">
+                          {" "}
+                          (son site, nouvel onglet)
+                        </span>
+                      )}
+                    </a>
+                  ) : (
+                    <span>{therapeute.data.name}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
     }
 
-    <div class="carte rendez-vous">
-      {
-        schedule ? (
-          <>
-            <p class="libelle">Cours collectif</p>
-            {/* Pas de bouton « Prendre rendez-vous » : l'inscription dépend de qui anime le cours. */}
-            <CreneauxCours groupes={creneaux} centre />
-            <p>{adresseComplete}</p>
-          </>
-        ) : (
-          <>
-            <p class="libelle">Sur rendez-vous</p>
-            <p>{adresseComplete}</p>
-            <Telephone bouton taille="petite">
-              Prendre rendez-vous
-            </Telephone>
-          </>
-        )
-      }
-    </div>
+    {
+      schedule ? (
+        <section class="horaires" aria-labelledby="horaires-titre">
+          <h2 id="horaires-titre" class="libelle">
+            Horaires
+          </h2>
+          {/* Pas de bouton « Prendre rendez-vous » : l'inscription dépend de qui anime le cours. */}
+          <Planning seances={seancesCours} titre="h3" afficherCours={false} />
+          <p class="horaires__adresse">{adresseComplete}</p>
+        </section>
+      ) : (
+        <div class="carte rendez-vous">
+          <p class="libelle">Sur rendez-vous</p>
+          <p>{adresseComplete}</p>
+          <Telephone bouton taille="petite">
+            Prendre rendez-vous
+          </Telephone>
+        </div>
+      )
+    }
 
     {
       /* Simple invitation vers les autres thérapies : nom et accroche, sans prix ni durée. */
@@ -210,8 +229,10 @@ const infos = [
     background-color: var(--color-bg-cards);
   }
 
-  // Petit libellé au-dessus d'une valeur (Thérapeute, Sur rendez-vous…).
+  // Petit libellé au-dessus d'une valeur (Avec, Horaires, Sur rendez-vous…), même en h2.
   .libelle {
+    font-family: var(--font-text);
+    font-weight: 400;
     font-size: var(--little-text);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -255,6 +276,11 @@ const infos = [
 
     h1 {
       font-size: var(--h2);
+    }
+
+    .couverture__surtitre {
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
     p {
@@ -325,35 +351,30 @@ const infos = [
     padding: var(--espace-carte);
   }
 
-  // ----- Thérapeute -----
+  // ----- Avec -----
 
-  .therapeute {
-    position: relative;
+  .avec {
+    display: grid;
+    gap: var(--espace-m);
+    padding: var(--espace-carte);
+  }
+
+  .avec__liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espace-m) var(--espace-xl);
+  }
+
+  .avec__personne {
     display: flex;
     align-items: center;
     gap: var(--espace-m);
-    padding: var(--espace-carte);
+    font-family: var(--font-title);
+    font-size: var(--h4);
 
-    h2 {
-      font-size: var(--h4);
-    }
-
-    p:last-child {
-      font-size: var(--little-text);
-      color: var(--color-text-secondary);
-    }
-
-    // Le nom couvre toute la carte : une seule cible, un seul arrêt au clavier.
     a {
       color: inherit;
       text-decoration: none;
-
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: var(--rayon-l);
-      }
 
       @include survol {
         color: var(--color-action);
@@ -361,17 +382,25 @@ const infos = [
     }
   }
 
-  .therapeute__photo {
+  .avec__photo {
     flex-shrink: 0;
     width: 4rem;
     height: 4rem;
-    border-radius: var(--rayon-rond);
+    border-radius: var(--rayon-galet);
     object-fit: cover;
   }
 
-  .therapeute__texte {
+  // ----- Horaires (cours collectifs) -----
+
+  .horaires {
     display: grid;
-    gap: var(--espace-xs);
+    gap: var(--espace-s);
+  }
+
+  .horaires__adresse {
+    font-size: var(--little-text);
+    color: var(--color-text-secondary);
+    text-align: center;
   }
 
   // ----- Rendez-vous -----

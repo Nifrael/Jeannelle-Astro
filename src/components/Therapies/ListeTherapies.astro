@@ -2,40 +2,67 @@
 import type { CollectionEntry } from "astro:content";
 import Icone from "@components/UI/Icone.astro";
 import LienFleche from "@components/UI/LienFleche.astro";
+import Pastille from "@components/UI/Pastille.astro";
 
 // Liste des thérapies, façon carte de soins : une seule carte, une ligne par thérapie.
 // `titre` : h3 sous un titre de section (accueil), h2 directement sous le h1 (page Thérapies).
-type Props = { therapies: CollectionEntry<"therapies">[]; titre?: "h2" | "h3" };
+// `avec` : « avec Karine » sous l'accroche, clé = id de la thérapie.
+// `cours` : variante des cours collectifs (fond teinté, pastille « Cours collectif »).
+// Le slot s'affiche en pied de carte (lien vers le planning).
+type Props = {
+  therapies: CollectionEntry<"therapies">[];
+  titre?: "h2" | "h3";
+  avec?: Record<string, string>;
+  cours?: boolean;
+};
 
-const { therapies, titre: Titre = "h3" } = Astro.props;
+const { therapies, titre: Titre = "h3", avec, cours = false } = Astro.props;
 ---
 
-<ul role="list" class="soins">
+<div class:list={["soins", { "soins--cours": cours }]}>
+  <ul role="list" class="soins__liste">
+    {
+      therapies.map((therapie) => {
+        const { excerpt, icon, price, duration } = therapie.data;
+        const { title } = therapie.data;
+        return (
+          <li class="soin">
+            <span class="soin__icone">
+              <Icone nom={icon} />
+            </span>
+            <div class="soin__entete">
+              <Titre class="soin__titre">{title}</Titre>
+              {cours && <Pastille>Cours collectif</Pastille>}
+            </div>
+            <div class="soin__texte">
+              <p>{excerpt}</p>
+              {avec?.[therapie.id] && (
+                <p class="soin__avec">avec {avec[therapie.id]}</p>
+              )}
+            </div>
+            <div class="soin__pied">
+              <p class="soin__infos">
+                {price && <span class="soin__prix">{price}</span>}
+                {duration && <span>{duration}</span>}
+              </p>
+              {/* Seul élément cliquable : le nom complète « Découvrir » pour les lecteurs d'écran. */}
+              <LienFleche href={`/therapies/${therapie.id}/`}>
+                Découvrir<span class="visually-hidden"> : {title}</span>
+              </LienFleche>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
   {
-    therapies.map((therapie) => {
-      const { title, excerpt, icon, price, duration } = therapie.data;
-      return (
-        <li class="soin">
-          <span class="soin__icone">
-            <Icone nom={icon} />
-          </span>
-          <Titre class="soin__titre">{title}</Titre>
-          <p class="soin__texte">{excerpt}</p>
-          <div class="soin__pied">
-            <p class="soin__infos">
-              {price && <span class="soin__prix">{price}</span>}
-              {duration && <span>{duration}</span>}
-            </p>
-            {/* Seul élément cliquable : le nom complète « Découvrir » pour les lecteurs d'écran. */}
-            <LienFleche href={`/therapies/${therapie.id}/`}>
-              Découvrir<span class="visually-hidden"> : {title}</span>
-            </LienFleche>
-          </div>
-        </li>
-      );
-    })
+    Astro.slots.has("default") && (
+      <div class="soins__fin">
+        <slot />
+      </div>
+    )
   }
-</ul>
+</div>
 
 <style lang="scss">
   @use "@styles/config/variables" as *;
@@ -45,6 +72,22 @@ const { therapies, titre: Titre = "h3" } = Astro.props;
     border: 1px solid var(--color-border);
     border-radius: var(--rayon-l);
     background-color: var(--color-bg-cards);
+  }
+
+  // Cours collectifs : même carte, fond caramel très léger (comme l'encart de l'accueil).
+  .soins--cours {
+    background-color: var(--color-action-soft);
+
+    .soin__icone {
+      background-color: var(--color-bg-cards);
+    }
+  }
+
+  .soins__fin {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--espace-m) var(--espace-l);
+    border-top: 1px solid var(--color-border);
   }
 
   // Mobile : titre sur toute la largeur et pastille en haut à droite, pour que tout le texte
@@ -79,17 +122,39 @@ const { therapies, titre: Titre = "h3" } = Astro.props;
       color var(--transition);
   }
 
-  .soin__titre {
+  // Titre, puis la pastille « Cours collectif » (variante cours) : dessous sur mobile pour que
+  // tous les cours se ressemblent, à côté à partir de la tablette.
+  .soin__entete {
     grid-area: titre;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espace-xs) var(--espace-s);
+
+    :global(.pastille) {
+      font-size: var(--little-text);
+    }
+  }
+
+  .soin__titre {
     font-size: var(--h4);
   }
 
   // Accroche en retrait du titre : un cran plus petite, en italique.
   .soin__texte {
     grid-area: texte;
+    display: grid;
+    gap: var(--espace-xs);
     font-size: var(--base-size);
     font-style: italic;
     color: var(--color-text-secondary);
+  }
+
+  .soin__avec {
+    font-size: var(--little-text);
+    font-style: normal;
+    font-weight: 600;
+    color: var(--color-text);
   }
 
   .soin__pied {
@@ -142,9 +207,13 @@ const { therapies, titre: Titre = "h3" } = Astro.props;
   // Tablette et plus : prix et « Découvrir » dans une colonne à droite. Les lignes partagent
   // la grille de la liste (subgrid), donc cette colonne est alignée d'une thérapie à l'autre.
   @include breakpoint-up($breakpoint-tablet) {
-    .soins {
+    .soins__liste {
       display: grid;
       grid-template-columns: auto 1fr auto;
+    }
+
+    .soins__fin {
+      padding-inline: var(--espace-xl);
     }
 
     .soin {
@@ -159,6 +228,12 @@ const { therapies, titre: Titre = "h3" } = Astro.props;
 
     .soin__texte {
       align-self: start;
+    }
+
+    .soin__entete {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .soin__pied {

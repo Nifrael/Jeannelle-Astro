@@ -1,0 +1,79 @@
+---
+import Bouton from "@components/UI/Bouton.astro";
+import Telephone from "@components/UI/Telephone.astro";
+import { reseauSocial } from "@lib/therapeutes";
+import { adresseComplete } from "@data/coordonnees";
+
+// Prise de rendez-vous : le lien propre du ou de la thérapeute (`booking.url`, Instagram…),
+// sinon le téléphone du centre.
+type Props = {
+  titre: string;
+  texte?: string;
+  id: string;
+  reservation?: { url?: string; label?: string };
+};
+
+const { titre, texte, id, reservation } = Astro.props;
+// Lien vers un réseau social : son icône dans le bouton.
+const reseau = reservation?.url ? reseauSocial(reservation.url) : undefined;
+---
+
+<section class="bloc appel" aria-labelledby={id}>
+  <div class="container">
+    <div class="appel__carte">
+      <h2 id={id}>{titre}</h2>
+      {texte && <p>{texte}</p>}
+      {
+        reservation?.url ? (
+          <Bouton
+            href={reservation.url}
+            target="_blank"
+            rel="noopener"
+            icone={reseau}
+          >
+            {reservation.label}
+            <span class="visually-hidden"> (nouvel onglet)</span>
+          </Bouton>
+        ) : (
+          <Telephone bouton />
+        )
+      }
+      <p class="appel__adresse">{adresseComplete}</p>
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  @use "@styles/config/variables" as *;
+  @use "@styles/config/mixin" as *;
+
+  .appel {
+    padding-block: var(--espace-section);
+  }
+
+  .appel__carte {
+    display: grid;
+    gap: var(--espace-m);
+    justify-items: center;
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: var(--espace-xl) var(--espace-l);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-bg-cards);
+    box-shadow: var(--shadow-m);
+    text-align: center;
+
+    h2 {
+      font-size: var(--h3);
+      color: var(--color-action);
+    }
+
+    p {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .appel__adresse {
+    font-size: var(--little-text);
+  }
+</style>

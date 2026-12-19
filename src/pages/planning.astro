@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import Layout from "@layouts/Layout.astro";
+import EnTetePage from "@components/UI/EnTetePage.astro";
+import Planning from "@components/Therapies/Planning.astro";
+import { pagePlanning } from "@data/planning";
+import { coursCollectifs, seances, trierTherapies } from "@lib/therapies";
+import affiche from "@assets/images/cours/planning-yoga.jpg";
+
+const cours = coursCollectifs(trierTherapies(await getCollection("therapies")));
+const semaine = seances(cours, await getCollection("therapeutes"));
+---
+
+<Layout titre={pagePlanning.seoTitre} description={pagePlanning.seoDescription}>
+  <EnTetePage titre={pagePlanning.titre} surtitre={pagePlanning.surtitre}>
+    <p>{pagePlanning.texte}</p>
+  </EnTetePage>
+
+  <div class="planning container">
+    <Planning seances={semaine} />
+    {
+      /* Affiche des thérapeutes, en décor : ses informations sont écrites juste à côté. */
+    }
+    <Image
+      src={affiche}
+      alt=""
+      widths={[400, 600, 800]}
+      sizes="(width >= 64rem) 24rem, 100vw"
+      class="planning__affiche"
+    />
+  </div>
+</Layout>
+
+<style lang="scss">
+  @use "@styles/config/variables" as *;
+  @use "@styles/config/mixin" as *;
+
+  // Comme les autres pages : l'en-tête espace déjà le haut, marge en bas seulement.
+  .planning {
+    display: grid;
+    gap: var(--espace-xl);
+    align-items: start;
+    padding-bottom: var(--espace-section);
+  }
+
+  .planning__affiche {
+    justify-self: center;
+    width: 100%;
+    max-width: 28rem;
+    height: auto;
+    border-radius: var(--rayon-l);
+  }
+
+  @include breakpoint-up($breakpoint-desktop) {
+    .planning {
+      grid-template-columns: 1fr 24rem;
+    }
+  }
+</style>

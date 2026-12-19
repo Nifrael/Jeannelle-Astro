@@ -1,0 +1,50 @@
+---
+// Parcours en frise : une ligne verticale et une pastille par étape.
+type Props = { titre: string; id: string; etapes: string[] };
+
+const { titre, id, etapes } = Astro.props;
+---
+
+<section class="bloc parcours" aria-labelledby={id}>
+  <div class="container">
+    <h2 id={id}>{titre}</h2>
+    <ol role="list" class="parcours__liste">
+      {etapes.map((etape) => <li>{etape}</li>)}
+    </ol>
+  </div>
+</section>
+
+<style lang="scss">
+  .parcours {
+    padding-block: var(--espace-section);
+
+    h2 {
+      margin-bottom: var(--espace-xl);
+    }
+  }
+
+  .parcours__liste {
+    display: grid;
+    gap: var(--espace-l);
+    max-width: var(--largeur-texte);
+    margin-inline-start: var(--espace-xs);
+    border-inline-start: 2px solid var(--color-accent);
+
+    li {
+      position: relative;
+      padding-inline-start: var(--espace-l);
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0.45em;
+        left: -0.4375rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border: 2px solid var(--color-accent);
+        border-radius: var(--rayon-rond);
+        background-color: var(--color-bg-cards);
+      }
+    }
+  }
+</style>

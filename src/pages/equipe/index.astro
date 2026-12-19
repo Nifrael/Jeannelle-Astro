@@ -23,7 +23,8 @@ const therapeutes = trierTherapeutes(await getCollection("therapeutes"));
 </Layout>
 
 <style lang="scss">
+  // Comme les pages Thérapies et Actualités : l'en-tête espace déjà le haut, marge en bas seulement.
   .equipe {
-    padding-block: var(--espace-section);
+    padding-bottom: var(--espace-section);
   }
 </style>

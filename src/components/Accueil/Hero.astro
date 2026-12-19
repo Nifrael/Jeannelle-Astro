@@ -53,7 +53,7 @@ const { citation } = Astro.props;
     justify-items: center;
   }
 
-  // Galet : quatre arrondis différents, pour une forme organique plutôt qu'un ovale parfait.
+  // Galet : forme organique commune (token --rayon-galet).
   .hero__galet {
     width: 100%;
     max-width: 46rem;
@@ -61,7 +61,7 @@ const { citation } = Astro.props;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: 50% 40%;
-    border-radius: 58% 42% 48% 52% / 46% 54% 46% 54%;
+    border-radius: var(--rayon-galet);
   }
 
   // La citation chevauche le bas du galet, sur la carte translucide de l'ancien site.

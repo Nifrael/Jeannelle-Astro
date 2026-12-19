@@ -1,0 +1,69 @@
+---
+import { Image } from "astro:assets";
+import Prose from "@components/UI/Prose.astro";
+
+// Texte de présentation (slot : le Markdown de la fiche) et portrait en galet.
+type Props = {
+  titre: string;
+  id: string;
+  portrait?: { src: ImageMetadata; alt: string };
+};
+
+const { titre, id, portrait } = Astro.props;
+---
+
+<section class="bloc presentation container" aria-labelledby={id}>
+  <div class="presentation__texte">
+    <h2 id={id}>{titre}</h2>
+    <Prose justifie><slot /></Prose>
+  </div>
+  {
+    portrait && (
+      <Image
+        src={portrait.src}
+        alt={portrait.alt}
+        widths={[320, 480, 640, 800]}
+        sizes="(width >= 1024px) 26rem, 100vw"
+        class="presentation__portrait"
+      />
+    )
+  }
+</section>
+
+<style lang="scss">
+  @use "@styles/config/variables" as *;
+  @use "@styles/config/mixin" as *;
+
+  .presentation {
+    display: grid;
+    gap: var(--espace-xl);
+    padding-block: var(--espace-section);
+
+    h2 {
+      margin-bottom: var(--espace-l);
+    }
+  }
+
+  .presentation__portrait {
+    width: 100%;
+    max-width: 26rem;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border-radius: var(--rayon-galet);
+  }
+
+  @include breakpoint-up($breakpoint-desktop) {
+    .presentation {
+      grid-template-columns: 1fr 26rem;
+      gap: var(--espace-xxl);
+      align-items: start;
+    }
+
+    // Le portrait reste visible pendant la lecture du texte.
+    .presentation__portrait {
+      position: sticky;
+      top: calc(var(--hauteur-entete) + var(--espace-l));
+    }
+  }
+</style>

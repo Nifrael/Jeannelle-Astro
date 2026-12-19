@@ -8,6 +8,7 @@ import Icone from "@components/UI/Icone.astro";
 
 const liens = [
   { href: "/therapies/", texte: "Thérapies" },
+  { href: "/planning/", texte: "Planning" },
   { href: "/equipe/", texte: "L'équipe" },
   { href: "/espaces/", texte: "Le lieu" },
   { href: "/actualites/", texte: "Actualités" },
@@ -38,14 +39,14 @@ const ariaCurrent = (href: string) => {
     }
     <div id="menu-principal" class="panneau">
       {
-        /* Menu mobile : on « entre » sous l'arche de la porte. Décorative, la photo est déjà décrite sur l'accueil. */
+        /* Menu mobile : la porte d'entrée, en galet comme les portraits. Décorative, la photo est déjà décrite sur l'accueil. */
       }
       <Image
         src={entree}
         alt=""
         widths={[320, 480, 640]}
         sizes="16rem"
-        class="panneau__arche"
+        class="panneau__galet"
       />
       <nav aria-label="Navigation principale">
         <ul class="liens" role="list">
@@ -152,15 +153,15 @@ const ariaCurrent = (href: string) => {
     }
   }
 
-  // Photo de la porte découpée en arche, comme la voûte en brique de l'entrée.
-  .panneau__arche {
+  // Photo de la porte découpée en galet (forme commune du site, token --rayon-galet).
+  .panneau__galet {
     flex-shrink: 0;
     // La hauteur suit celle de l'écran : sur un petit téléphone, le bouton reste visible sans défiler.
     height: min(17.5rem, 28svh);
     width: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    border-radius: 999px 999px var(--rayon-s) var(--rayon-s);
+    border-radius: var(--rayon-galet);
   }
 
   .liens {
@@ -182,14 +183,14 @@ const ariaCurrent = (href: string) => {
 
   // Légère montée à l'ouverture, sauf si l'utilisateur limite les animations.
   @media (prefers-reduced-motion: no-preference) {
-    .panneau__arche,
+    .panneau__galet,
     .panneau .liens,
     .panneau__pied {
       transform: translateY(0.5rem);
       transition: transform var(--transition);
     }
 
-    .panneau.ouvert .panneau__arche,
+    .panneau.ouvert .panneau__galet,
     .panneau.ouvert .liens,
     .panneau.ouvert .panneau__pied {
       transform: none;
@@ -322,7 +323,7 @@ const ariaCurrent = (href: string) => {
       transform: none;
     }
 
-    .panneau__arche,
+    .panneau__galet,
     .panneau__pied,
     .appel-mobile,
     .bascule {

@@ -1,0 +1,86 @@
+---
+import { Image } from "astro:assets";
+
+// Une ou deux photos côte à côte ; la citation est posée sous la dernière.
+type Props = {
+  photos: { src: ImageMetadata; alt: string }[];
+  citation?: string;
+};
+
+const { photos, citation } = Astro.props;
+---
+
+<div
+  class:list={["photos", "container", { "photos--double": photos.length > 1 }]}
+>
+  {
+    photos.map((photo, index) => (
+      <figure class="photos__figure">
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          widths={[480, 720, 960]}
+          sizes="(width >= 768px) 36rem, 100vw"
+          loading={index === 0 ? "eager" : "lazy"}
+        />
+        {citation && index === photos.length - 1 && (
+          <blockquote>
+            <p>« {citation} »</p>
+          </blockquote>
+        )}
+      </figure>
+    ))
+  }
+</div>
+
+<style lang="scss">
+  @use "@styles/config/variables" as *;
+  @use "@styles/config/mixin" as *;
+
+  // Remonte sur le bas de l'en-tête de page, comme la photo d'ouverture.
+  .photos {
+    display: grid;
+    gap: var(--espace-m);
+    margin-top: calc(var(--espace-xl) * -1);
+  }
+
+  .photos__figure {
+    display: grid;
+    gap: var(--espace-m);
+    align-content: start;
+
+    img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: var(--rayon-l);
+    }
+  }
+
+  blockquote {
+    padding: var(--espace-l);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-bg-cards);
+    box-shadow: var(--shadow-s);
+
+    p {
+      font-family: var(--font-title);
+      font-size: var(--h5);
+      font-style: italic;
+      color: var(--color-action);
+    }
+  }
+
+  // Tablette : la première photo plus large que la seconde, comme sur la maquette.
+  @include breakpoint-up($breakpoint-tablet) {
+    .photos--double {
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+
+      // Colonne de 2fr à côté d'une photo 4:3 en 3fr : le format 8:9 donne la même hauteur.
+      .photos__figure + .photos__figure img {
+        aspect-ratio: 8 / 9;
+      }
+    }
+  }
+</style>

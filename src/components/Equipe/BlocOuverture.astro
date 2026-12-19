@@ -1,0 +1,81 @@
+---
+import { Image } from "astro:assets";
+
+// Grande photo d'ouverture, presque toute la hauteur de l'écran, citation posée dessus.
+type Props = {
+  photo: { src: ImageMetadata; alt: string };
+  citation?: string;
+};
+
+const { photo, citation } = Astro.props;
+---
+
+<figure class="ouverture container">
+  <Image
+    src={photo.src}
+    alt={photo.alt}
+    widths={[640, 960, 1280, 1600]}
+    sizes="(width >= 1152px) 72rem, 100vw"
+    loading="eager"
+    fetchpriority="high"
+  />
+  {
+    citation && (
+      <blockquote>
+        <p>« {citation} »</p>
+      </blockquote>
+    )
+  }
+</figure>
+
+<style lang="scss">
+  @use "@styles/config/variables" as *;
+  @use "@styles/config/mixin" as *;
+
+  // Remonte sur le bas de l'en-tête de page, comme l'ancienne page À propos.
+  // Mobile : la citation chevauche le bas de la photo. Tablette : posée dans son coin.
+  .ouverture {
+    position: relative;
+    margin-top: calc(var(--espace-xl) * -1);
+
+    img {
+      width: 100%;
+      height: 70svh;
+      object-fit: cover;
+      border-radius: var(--rayon-l);
+    }
+
+    blockquote {
+      position: relative;
+      margin: calc(var(--espace-l) * -1) var(--espace-m) 0;
+      padding: var(--espace-l);
+      border-radius: var(--rayon-m);
+      background-color: var(--color-bg-cards);
+      box-shadow: var(--shadow-m);
+    }
+
+    p {
+      font-family: var(--font-title);
+      font-size: var(--h4);
+      font-style: italic;
+      color: var(--color-action);
+    }
+  }
+
+  @include breakpoint-up($breakpoint-tablet) {
+    .ouverture {
+      img {
+        height: 75svh;
+        object-position: bottom;
+      }
+
+      blockquote {
+        position: absolute;
+        right: calc(var(--gouttiere) + var(--espace-xl));
+        bottom: var(--espace-xl);
+        max-width: 26rem;
+        margin: 0;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Icone from "@components/UI/Icone.astro";
+import LienFleche from "@components/UI/LienFleche.astro";
+import Grille from "@components/UI/Grille.astro";
+
+// Ses thérapies, sans horaires (ils sont dans le bloc `creneaux` et sur /planning/).
+// `cartes` : icône, nom, accroche, dans une carte. `colonnes` : même contenu, sans cadre.
+type Props = {
+  titre: string;
+  texte?: string;
+  variante?: "cartes" | "colonnes";
+  id: string;
+  therapies: CollectionEntry<"therapies">[];
+};
+
+const { titre, texte, variante = "cartes", id, therapies } = Astro.props;
+const colonnes = variante === "colonnes";
+---
+
+{
+  therapies.length > 0 && (
+    <section
+      class:list={[
+        "bloc",
+        "pratiques",
+        "container",
+        { "pratiques--colonnes": colonnes },
+      ]}
+      aria-labelledby={id}
+    >
+      <header class="pratiques__entete">
+        <h2 id={id}>{titre}</h2>
+        {texte && <p>{texte}</p>}
+      </header>
+      <Grille>
+        {therapies.map((therapie) => (
+          <li class="pratique">
+            <span class="pratique__icone">
+              <Icone nom={therapie.data.icon} />
+            </span>
+            <h3>{therapie.data.title}</h3>
+            <p class="pratique__accroche">{therapie.data.excerpt}</p>
+            <LienFleche href={`/therapies/${therapie.id}/`}>
+              Découvrir
+              <span class="visually-hidden"> : {therapie.data.title}</span>
+            </LienFleche>
+          </li>
+        ))}
+      </Grille>
+    </section>
+  )
+}
+
+<style lang="scss">
+  .pratiques {
+    padding-block: var(--espace-section);
+  }
+
+  .pratiques__entete {
+    display: grid;
+    gap: var(--espace-m);
+    max-width: var(--largeur-texte);
+    margin-bottom: var(--espace-xl);
+
+    p {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  // Colonne flexible : le lien « Découvrir » est poussé en bas, cartes alignées par rangée.
+  .pratique {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-s);
+    padding: var(--espace-carte);
+    border: 1px solid var(--color-border);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-bg-cards);
+
+    h3 {
+      font-size: var(--h4);
+    }
+
+    > :global(.lien-fleche) {
+      margin-top: auto;
+      padding-top: var(--espace-s);
+    }
+  }
+
+  // Colonnes : sans cadre, un simple filet au-dessus de chaque pratique.
+  .pratiques--colonnes .pratique {
+    padding: var(--espace-l) 0 0;
+    border: none;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .pratique__icone {
+    color: var(--color-action);
+    font-size: var(--h3);
+    line-height: 0;
+  }
+
+  .pratique__accroche {
+    font-size: var(--little-text);
+    color: var(--color-text-secondary);
+  }
+</style>

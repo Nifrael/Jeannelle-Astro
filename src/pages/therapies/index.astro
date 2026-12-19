@@ -1,22 +1,23 @@
 ---
 import { getCollection } from "astro:content";
-import { Image } from "astro:assets";
 import Layout from "@layouts/Layout.astro";
 import EnTetePage from "@components/UI/EnTetePage.astro";
 import ListeTherapies from "@components/Therapies/ListeTherapies.astro";
-import EncartCours from "@components/Therapies/EncartCours.astro";
+import LienFleche from "@components/UI/LienFleche.astro";
 import AppelRendezVous from "@components/Accueil/AppelRendezVous.astro";
 import {
+  avecParTherapie,
   coursCollectifs,
   therapiesIndividuelles,
   trierTherapies,
 } from "@lib/therapies";
-import planning from "@assets/images/cours/planning-yoga.jpg";
 
 const therapies = trierTherapies(await getCollection("therapies"));
 const cours = coursCollectifs(therapies);
 const individuelles = therapiesIndividuelles(therapies);
 const therapeutes = await getCollection("therapeutes");
+// « avec Karine » sous l'accroche de chaque thérapie.
+const avec = avecParTherapie(therapies, therapeutes);
 ---
 
 <Layout
@@ -30,55 +31,19 @@ const therapeutes = await getCollection("therapeutes");
     </p>
   </EnTetePage>
   <div class="container liste">
-    {
-      cours.map((therapie) => (
-        <EncartCours
-          therapie={therapie}
-          therapeutes={therapeutes}
-          titre="h2"
-        />
-      ))
-    }
-    {
-      /* Affiche voulue par les thérapeutes ; les horaires restent écrits dans les encarts. */
-    }
-    <figure class="planning">
-      <Image
-        src={planning}
-        alt="Affiche du planning des cours de yoga chez Jeannelle : yin yoga, stretching doux et yoga core flow, du mardi au vendredi, 13 € le cours"
-        widths={[400, 600, 800, 1080]}
-        sizes="(width >= 30rem) 28rem, 100vw"
-      />
-      <figcaption>Le planning des cours de yoga de la semaine</figcaption>
-    </figure>
-    <ListeTherapies therapies={individuelles} titre="h2" />
+    <ListeTherapies therapies={cours} titre="h2" avec={avec} cours>
+      <LienFleche href="/planning/">Horaires et inscriptions</LienFleche>
+    </ListeTherapies>
+    <ListeTherapies therapies={individuelles} titre="h2" avec={avec} />
   </div>
   <AppelRendezVous />
 </Layout>
 
 <style lang="scss">
   .liste {
+    display: grid;
+    gap: var(--espace-l);
     // Pas de marge haute : celle du bas de l'en-tête de page sépare déjà.
     padding-bottom: var(--espace-section);
-  }
-
-  // Affiche entière, jamais recadrée, assez étroite pour rester lisible d'un coup d'œil.
-  .planning {
-    display: grid;
-    gap: var(--espace-s);
-    max-width: 28rem;
-    margin: 0 auto var(--espace-xl);
-
-    img {
-      width: 100%;
-      height: auto;
-      border-radius: var(--rayon-l);
-    }
-
-    figcaption {
-      font-size: var(--little-text);
-      color: var(--color-text-secondary);
-      text-align: center;
-    }
   }
 </style>

@@ -2,8 +2,12 @@
 import { Image } from "astro:assets";
 import Layout from "@layouts/Layout.astro";
 import EnTetePage from "@components/UI/EnTetePage.astro";
+import EnTeteSection from "@components/UI/EnTeteSection.astro";
+import Icone from "@components/UI/Icone.astro";
+import LienFleche from "@components/UI/LienFleche.astro";
 import Telephone from "@components/UI/Telephone.astro";
-import { espaces, introduction } from "@data/espaces";
+import { adresseComplete, itineraire } from "@data/coordonnees";
+import { espaces, introduction, lieu } from "@data/espaces";
 import attente from "@assets/images/lieu/salle-attente.jpg";
 import lumiere from "@assets/images/lieu/lumiere.jpg";
 import fauteuils from "@assets/images/lieu/fauteuils.jpg";
@@ -29,15 +33,16 @@ const ambiance = [
 ];
 ---
 
-<Layout
-  titre="Location de salles pour thérapeutes à Millas"
-  description="Cabinets de consultation, salle de formation et espace yoga à louer pour les thérapeutes, au cœur de Millas."
->
-  <EnTetePage
-    titre={introduction.titre}
-    surtitre={introduction.surtitre}
-  >
-    {introduction.texte.map((texte) => <p>{texte}</p>)}
+<Layout titre={lieu.seoTitre} description={lieu.seoDescription}>
+  <EnTetePage titre={lieu.titre} surtitre={lieu.surtitre}>
+    {lieu.texte.map((texte) => <p>{texte}</p>)}
+    <p class="acces">
+      <span class="acces__adresse">
+        <Icone nom="localisation" />
+        {adresseComplete}
+      </span>
+      <LienFleche href={itineraire.url} externe>Itinéraire</LienFleche>
+    </p>
   </EnTetePage>
 
   <section class="ambiance container" aria-label="Le lieu en images">
@@ -58,50 +63,59 @@ const ambiance = [
     </ul>
   </section>
 
-  <div class="espaces container">
-    {
-      espaces.map((espace, index) => (
-        <section
-          class:list={["espace", { "espace--inverse": index % 2 === 1 }]}
-          id={espace.id}
-          aria-labelledby={`${espace.id}-titre`}
-        >
-          <div
-            class:list={[
-              "espace__photos",
-              { "espace__photos--double": espace.photos.length > 1 },
-            ]}
+  <section class="location" aria-labelledby="location-titre">
+    <div class="espaces container">
+      <EnTeteSection
+        id="location-titre"
+        surtitre={introduction.surtitre}
+        titre={introduction.titre}
+      >
+        {introduction.texte.map((texte) => <p>{texte}</p>)}
+      </EnTeteSection>
+      {
+        espaces.map((espace, index) => (
+          <section
+            class:list={["espace", { "espace--inverse": index % 2 === 1 }]}
+            id={espace.id}
+            aria-labelledby={`${espace.id}-titre`}
           >
-            {espace.photos.map((photo) => (
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                widths={[480, 720, 960]}
-                sizes="(width >= 1024px) 36rem, 100vw"
-              />
-            ))}
-          </div>
-          <div class="espace__texte">
-            <h2 id={`${espace.id}-titre`}>{espace.titre}</h2>
-            <p>{espace.texte}</p>
-            <ul class="espace__details">
-              {espace.details.map((detail) => (
-                <li>{detail}</li>
+            <div
+              class:list={[
+                "espace__photos",
+                { "espace__photos--double": espace.photos.length > 1 },
+              ]}
+            >
+              {espace.photos.map((photo) => (
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  widths={[480, 720, 960]}
+                  sizes="(width >= 1024px) 36rem, 100vw"
+                />
               ))}
-            </ul>
-          </div>
-        </section>
-      ))
-    }
-  </div>
+            </div>
+            <div class="espace__texte">
+              <h3 id={`${espace.id}-titre`}>{espace.titre}</h3>
+              <p>{espace.texte}</p>
+              <ul class="espace__details">
+                {espace.details.map((detail) => (
+                  <li>{detail}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))
+      }
+    </div>
 
-  <section class="contact-location" aria-labelledby="contact-location">
-    <div class="container">
-      <h2 id="contact-location">Envie de rejoindre Jeannelle ?</h2>
-      <p>
-        Parlons de votre pratique, de vos besoins et des créneaux disponibles.
-      </p>
-      <Telephone bouton />
+    <div class="contact-location">
+      <div class="container">
+        <h3>Envie de rejoindre Jeannelle ?</h3>
+        <p>
+          Parlons de votre pratique, de vos besoins et des créneaux disponibles.
+        </p>
+        <Telephone bouton />
+      </div>
     </div>
   </section>
 </Layout>
@@ -109,6 +123,22 @@ const ambiance = [
 <style lang="scss">
   @use "@styles/config/variables" as *;
   @use "@styles/config/mixin" as *;
+
+  // Adresse sous le texte d'introduction : icône et texte alignés.
+  .acces {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-xs) var(--espace-m);
+    margin-top: var(--espace-s);
+    font-size: var(--little-text);
+  }
+
+  .acces__adresse {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-s);
+  }
 
   .ambiance {
     margin-top: calc(var(--espace-xl) * -1);
@@ -132,6 +162,11 @@ const ambiance = [
     // Blocs d'une même section : plus rapprochés qu'entre deux sections.
     gap: var(--espace-xxl);
     padding-block: var(--espace-section);
+
+    // L'en-tête de la partie location : sa marge propre suffit, le `gap` est déjà là.
+    :global(.en-tete) {
+      margin-bottom: 0;
+    }
   }
 
   .espace {
@@ -164,6 +199,11 @@ const ambiance = [
     display: grid;
     gap: var(--espace-m);
 
+    // Titre de niveau 3 (sous « Partageons ce lieu »), gardé à la taille d'avant.
+    h3 {
+      font-size: var(--h2);
+    }
+
     > p {
       color: var(--color-text-secondary);
     }
@@ -188,6 +228,10 @@ const ambiance = [
       display: grid;
       gap: var(--espace-m);
       justify-items: center;
+    }
+
+    h3 {
+      font-size: var(--h2);
     }
 
     p {

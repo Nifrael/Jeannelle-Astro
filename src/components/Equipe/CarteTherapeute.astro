@@ -12,6 +12,7 @@ type Props = {
 
 const { therapeute, titre: Titre = "h3" } = Astro.props;
 const { name, role, photo } = therapeute.data;
+const lien = lienTherapeute(therapeute);
 
 // Sans photo, un monogramme : initiales du prénom et du nom.
 const initiales = name
@@ -38,7 +39,22 @@ const initiales = name
   }
   <div class="carte__texte">
     <Titre class="carte__nom">
-      <a href={lienTherapeute(therapeute)}>{name}</a>
+      {
+        lien ? (
+          <a
+            href={lien.href}
+            target={lien.externe ? "_blank" : undefined}
+            rel={lien.externe ? "noopener" : undefined}
+          >
+            {name}
+            {lien.externe && (
+              <span class="visually-hidden"> (son site, nouvel onglet)</span>
+            )}
+          </a>
+        ) : (
+          name
+        )
+      }
     </Titre>
     <p>{role}</p>
   </div>
@@ -129,7 +145,8 @@ const initiales = name
     }
   }
 
-  .carte {
+  // Effet de survol seulement si la carte mène quelque part.
+  .carte:has(a) {
     @include survol {
       .carte__photo {
         transform: scale(1.03);

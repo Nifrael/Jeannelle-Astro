@@ -27,6 +27,8 @@ import { etablissementLocal, graphe, urlImage } from "@lib/donnees-structurees";
 import { trierActualites } from "@lib/actualites";
 import { trierTherapeutes } from "@lib/therapeutes";
 import {
+  avecParTherapie,
+  avecQui,
   coursCollectifs,
   therapiesIndividuelles,
   trierTherapies,
@@ -75,8 +77,12 @@ const donneesStructurees = graphe(
         cours={cours}
         titre={texteCours.titre}
         texte={texteCours.texte}
+        avec={avecQui(cours, therapeutes)}
       />
-      <ListeTherapies therapies={individuelles} />
+      <ListeTherapies
+        therapies={individuelles}
+        avec={avecParTherapie(individuelles, therapeutes)}
+      />
     </div>
   </section>
 
