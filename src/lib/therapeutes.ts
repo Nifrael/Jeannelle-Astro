@@ -24,14 +24,14 @@ const reseaux = {
   "youtube.com": "youtube",
 } as const;
 
-export type Reseau = (typeof reseaux)[keyof typeof reseaux];
+type Reseau = (typeof reseaux)[keyof typeof reseaux];
 
 export function reseauSocial(url: string): Reseau | undefined {
   const domaine = new URL(url).hostname.replace(/^www\./, "");
   return reseaux[domaine as keyof typeof reseaux]; // domaine inconnu : undefined
 }
 
-export type Section = NonNullable<Therapeute["data"]["sections"]>[number];
+type Section = NonNullable<Therapeute["data"]["sections"]>[number];
 
 // Blocs de sa page : ceux de sa fiche, sinon une page simple (présentation si le texte existe,
 // accompagnements s'il en a, prise de rendez-vous).

@@ -15,19 +15,18 @@ import {
 
 // `titre` : niveau des jours et de « S'inscrire » sous le titre de la page ou de la section.
 // `afficherCours` : faux sur la fiche d'un cours (le nom est déjà le titre de la page).
-// `afficherNom` : par défaut, seulement si plusieurs thérapeutes se partagent ces séances.
 type Props = {
   seances: Seance[];
   titre?: "h2" | "h3";
   afficherCours?: boolean;
-  afficherNom?: boolean;
 };
 
 const { seances, titre: Titre = "h2", afficherCours = true } = Astro.props;
 
 const jours = seancesParJour(seances);
 const therapeutes = therapeutesDesSeances(seances);
-const afficherNom = Astro.props.afficherNom ?? therapeutes.length > 1;
+// Le prénom seulement si plusieurs thérapeutes se partagent ces séances.
+const afficherNom = therapeutes.length > 1;
 const tarif = tarifCommun([
   ...new Set(seances.map(({ therapie }) => therapie)),
 ]);

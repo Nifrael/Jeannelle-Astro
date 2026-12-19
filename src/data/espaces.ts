@@ -7,7 +7,7 @@ import salleYoga from "@assets/images/lieu/salle-yoga.jpg";
 
 type Photo = { src: ImageMetadata; alt: string };
 
-export type Espace = {
+type Espace = {
   id: string;
   titre: string;
   // Une ligne : à quoi sert la salle (carte de l'accueil).

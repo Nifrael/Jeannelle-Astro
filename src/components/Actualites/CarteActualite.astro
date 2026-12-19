@@ -9,9 +9,10 @@ import {
   lienActualite,
 } from "@lib/actualites";
 
-type Props = { actualite: CollectionEntry<"actualites">; titre?: "h2" | "h3" };
+// Toujours sous un titre de section (h2) : le titre de la carte est un h3.
+type Props = { actualite: CollectionEntry<"actualites"> };
 
-const { actualite, titre: Titre = "h3" } = Astro.props;
+const { actualite } = Astro.props;
 const {
   title,
   excerpt,
@@ -51,7 +52,7 @@ const externe = Boolean(externalUrl);
         </p>
       )
     }
-    <Titre class="carte__titre">
+    <h3 class="carte__titre">
       <a
         href={lienActualite(actualite)}
         target={externe ? "_blank" : undefined}
@@ -60,7 +61,7 @@ const externe = Boolean(externalUrl);
         {title}
         {externe && <span class="visually-hidden">(nouvel onglet)</span>}
       </a>
-    </Titre>
+    </h3>
     <p class="carte__texte">{excerpt}</p>
     <p class="carte__action" aria-hidden="true">
       {ctaLabel ?? "Lire la suite"}
