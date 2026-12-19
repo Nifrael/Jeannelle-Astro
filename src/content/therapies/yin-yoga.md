@@ -1,5 +1,5 @@
 ---
-title: "Yin Yoga — Cours Collectif"
+title: "Yin Yoga"
 excerpt: "Revenir à soi dans des postures douces, sans force ni souplesse particulière."
 seoTitle: "Cours de yin yoga à Millas, près de Perpignan"
 seoDescription: "Cours collectif de yin yoga à Millas (66), plusieurs fois par semaine : des postures douces, accessibles à tous."
@@ -8,9 +8,12 @@ duration: "1h"
 price: "13€"
 schedule:
   - teacher: "karine-maraval"
-    slots: ["Mercredi · 14h30", "Vendredi · 18h"]
+    slots:
+      - { day: mercredi, time: "14h30" }
+      - { day: vendredi, time: "18h" }
   - teacher: "cassandra"
-    slots: ["Vendredi · 9h30"]
+    slots:
+      - { day: vendredi, time: "9h30" }
 image:
   src: "../../assets/images/lieu/salle-yoga-bougies.jpg"
   alt: "Salle de yoga aux murs de pierre, tapis et coussins disposés à la lumière des bougies"
