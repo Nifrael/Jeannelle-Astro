@@ -86,6 +86,9 @@ $noir: #000000;
   --rayon-l: 24px;
   --rayon-pilule: 999px;
   --rayon-rond: 50%;
+  // Galet : quatre arrondis différents, une forme organique plutôt qu'un ovale parfait.
+  // Photo de l'accueil et portraits des thérapeutes.
+  --rayon-galet: 58% 42% 48% 52% / 46% 54% 46% 54%;
 
   // Mise en page
   --hauteur-entete: 4.5rem;
