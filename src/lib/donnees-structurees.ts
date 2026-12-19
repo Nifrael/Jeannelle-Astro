@@ -97,12 +97,12 @@ export function service(
   };
 }
 
-/** Fondatrice (page À propos) : sur un sujet de santé, Google valorise qui exerce. */
+/** Thérapeute (sa page) : sur un sujet de santé, Google valorise qui exerce. */
 export function personne(
-  { data }: CollectionEntry<"praticiennes">,
+  { data }: CollectionEntry<"therapeutes">,
   description: string,
   url: URL,
-  image: string,
+  image: string | undefined,
   site: URL,
 ): JsonLd {
   return {
@@ -111,8 +111,10 @@ export function personne(
     jobTitle: data.role,
     description,
     url: url.href,
-    image,
+    ...(image && { image }),
     worksFor: etablissement(site),
+    // Ses réseaux et son site : Google relie ces profils à la même personne.
+    ...(data.links.length > 0 && { sameAs: data.links.map(({ url }) => url) }),
   };
 }
 

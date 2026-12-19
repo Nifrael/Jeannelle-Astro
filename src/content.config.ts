@@ -34,13 +34,13 @@ const therapies = defineCollection({
       price: z.string().optional(),
       secondPrice: z.string().optional(),
       pack: z.string().optional(),
-      // Cours collectif à horaires fixes : créneaux regroupés par enseignante, car chacune
-      // prend ses inscriptions à sa façon (champ `booking` de sa fiche praticienne).
+      // Cours collectif à horaires fixes : créneaux regroupés par thérapeute, car chacun et
+      // chacune prend ses inscriptions à sa façon (champ `booking` de sa fiche).
       // Affiché en encart sur l'accueil et dans la carte rendez-vous de la fiche.
       schedule: z
         .array(
           z.object({
-            teacher: reference("praticiennes"),
+            teacher: reference("therapeutes"),
             slots: z.array(z.string()).min(1),
           }),
         )
@@ -75,18 +75,37 @@ const actualites = defineCollection({
 });
 
 // Le texte de présentation est le corps du fichier Markdown.
-const praticiennes = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/praticiennes" }),
+const therapeutes = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/therapeutes" }),
   schema: ({ image }) =>
     z.object({
       name: z.string(),
       role: z.string(),
+      // Une phrase : sous le nom sur sa page, et texte de référencement (Google).
+      excerpt: z.string(),
+      // Titre de l'onglet et de Google. Sans lui : « Nom, rôle à Millas ».
+      seoTitle: z.string().optional(),
+      // Blocs facultatifs de sa page, affichés seulement s'ils sont remplis.
+      // `cover` : photo d'ouverture, en haut de sa page, avec la citation posée dessus.
+      cover: photo(image).optional(),
+      citation: z.string().optional(),
+      parcours: z.array(z.string()).optional(),
+      // Mot de la fin, sur fond de photo (« Un dernier mot… »). Un paragraphe par ligne.
+      closing: z
+        .object({
+          title: z.string(),
+          text: z.array(z.string()).min(1),
+          signature: z.string().optional(),
+        })
+        .optional(),
       photo: photo(image).optional(),
       therapies: z.array(reference("therapies")).default([]),
-      // Page interne (« /a-propos/ ») ou site personnel de la praticienne.
-      link: z.string().optional(),
+      // Site personnel, réseaux sociaux : affichés sur sa page (/equipe/<id>/).
+      links: z
+        .array(z.object({ label: z.string(), url: z.url() }))
+        .default([]),
       // Inscription aux cours collectifs. Sans `url` : téléphone du centre
-      // (src/data/coordonnees.ts). Avec `url` : lien propre à l'enseignante (Instagram…).
+      // (src/data/coordonnees.ts). Avec `url` : lien propre au ou à la thérapeute (Instagram…).
       booking: z
         .object({
           url: z.url().optional(),
@@ -103,16 +122,14 @@ const praticiennes = defineCollection({
     }),
 });
 
-// Pages éditoriales (à propos, pages légales) : en-tête dans le frontmatter, texte dans le corps.
+// Pages éditoriales (pages légales) : en-tête dans le frontmatter, texte dans le corps.
 const pages = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/pages" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    citation: z.string().optional(),
-    parcours: z.array(z.string()).optional(),
     updated: z.coerce.date().optional(),
   }),
 });
 
-export const collections = { therapies, actualites, praticiennes, pages };
+export const collections = { therapies, actualites, therapeutes, pages };

@@ -27,21 +27,21 @@ export function therapiesIndividuelles(therapies: Therapie[]): Therapie[] {
   return therapies.filter((therapie) => !therapie.data.schedule);
 }
 
-type Praticienne = CollectionEntry<"praticiennes">;
+type Therapeute = CollectionEntry<"therapeutes">;
 
-export type GroupeCreneaux = { praticienne: Praticienne; slots: string[] };
+export type GroupeCreneaux = { therapeute: Therapeute; slots: string[] };
 
-// Créneaux d'un cours collectif avec la fiche de leur enseignante (qui porte la façon de
+// Créneaux d'un cours collectif avec la fiche de la ou du thérapeute qui l'anime (qui porte la façon de
 // s'inscrire). La référence est déjà vérifiée au build ; l'erreur ne sert qu'à TypeScript.
-export function creneauxParEnseignante(
+export function creneauxParTherapeute(
   therapie: Therapie,
-  praticiennes: Praticienne[],
+  therapeutes: Therapeute[],
 ): GroupeCreneaux[] {
   return (therapie.data.schedule ?? []).map(({ teacher, slots }) => {
-    const praticienne = praticiennes.find(({ id }) => id === teacher.id);
-    if (!praticienne)
-      throw new Error(`Praticienne introuvable : ${teacher.id}`);
-    return { praticienne, slots };
+    const therapeute = therapeutes.find(({ id }) => id === teacher.id);
+    if (!therapeute)
+      throw new Error(`Thérapeute introuvable : ${teacher.id}`);
+    return { therapeute, slots };
   });
 }
 
