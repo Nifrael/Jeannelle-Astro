@@ -1,8 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import logo from "@assets/images/logo/jeannelle.png";
-import entree from "@assets/images/lieu/entree.jpg";
-import { telephone } from "@data/coordonnees";
+import { adresse } from "@data/coordonnees";
 import Bouton from "@components/UI/Bouton.astro";
 import Icone from "@components/UI/Icone.astro";
 
@@ -38,16 +37,6 @@ const ariaCurrent = (href: string) => {
       /* Mobile : panneau plein écran. Ordinateur : le panneau s'efface (display: contents) et la nav se centre dans la barre. */
     }
     <div id="menu-principal" class="panneau">
-      {
-        /* Menu mobile : la porte d'entrée, en galet comme les portraits. Décorative, la photo est déjà décrite sur l'accueil. */
-      }
-      <Image
-        src={entree}
-        alt=""
-        widths={[320, 480, 640]}
-        sizes="16rem"
-        class="panneau__galet"
-      />
       <nav aria-label="Navigation principale">
         <ul class="liens" role="list">
           {
@@ -62,10 +51,16 @@ const ariaCurrent = (href: string) => {
         </ul>
       </nav>
 
-      {/* Bas du menu mobile uniquement. */}
+      {
+        /* Bas du menu mobile uniquement : un seul bouton vers la page Contact (téléphone, plan, horaires). */
+      }
       <div class="panneau__pied">
-        <Bouton href="/contact/" icone="email">Me contacter</Bouton>
-        <Image src={logo} alt="" width={240} class="panneau__signature" />
+        <p class="panneau__libelle">Prendre rendez-vous</p>
+        <Bouton href="/contact/" icone="email">Coordonnées</Bouton>
+        <p class="panneau__adresse">
+          <Icone nom="localisation" />
+          {adresse.rue}, {adresse.ville}
+        </p>
       </div>
     </div>
 
@@ -74,11 +69,6 @@ const ariaCurrent = (href: string) => {
         >Me contacter</Bouton
       >
     </div>
-
-    <a class="appel-mobile" href={telephone.lien}>
-      <Icone nom="telephone" />
-      <span class="visually-hidden">Appeler le {telephone.affiche}</span>
-    </a>
 
     {
       /* « Menu » plutôt que « Ouvrir le menu » : aria-expanded annonce déjà s'il est ouvert. */
@@ -129,18 +119,18 @@ const ariaCurrent = (href: string) => {
   }
 
   // ----- Menu mobile -----
+  // Sobre et éditorial : liens alignés à gauche, séparés par un filet, coordonnées en bas.
 
   .panneau {
     position: fixed;
     inset: var(--hauteur-entete) 0 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--espace-l);
-    padding: var(--espace-l) var(--gouttiere);
+    gap: var(--espace-xl);
+    padding: var(--espace-l) var(--gouttiere) var(--espace-xl);
     overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: var(--color-bg-secondary);
-    text-align: center;
     visibility: hidden;
     opacity: 0;
     transition:
@@ -153,27 +143,23 @@ const ariaCurrent = (href: string) => {
     }
   }
 
-  // Photo de la porte découpée en galet (forme commune du site, token --rayon-galet).
-  .panneau__galet {
-    flex-shrink: 0;
-    // La hauteur suit celle de l'écran : sur un petit téléphone, le bouton reste visible sans défiler.
-    height: min(17.5rem, 28svh);
-    width: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: var(--rayon-galet);
-  }
-
   .liens {
     display: grid;
-    gap: var(--espace-m);
+
+    li {
+      border-bottom: 1px solid var(--color-border);
+    }
 
     a {
+      display: block;
+      padding-block: var(--espace-m);
       font-family: var(--font-title);
       font-size: var(--h3);
+      line-height: 1.2;
       color: var(--color-text);
       text-decoration: none;
 
+      // Rubrique en cours : italique caramel, comme les accroches du site.
       &[aria-current] {
         font-style: italic;
         color: var(--color-action);
@@ -183,14 +169,12 @@ const ariaCurrent = (href: string) => {
 
   // Légère montée à l'ouverture, sauf si l'utilisateur limite les animations.
   @media (prefers-reduced-motion: no-preference) {
-    .panneau__galet,
     .panneau .liens,
     .panneau__pied {
       transform: translateY(0.5rem);
       transition: transform var(--transition);
     }
 
-    .panneau.ouvert .panneau__galet,
     .panneau.ouvert .liens,
     .panneau.ouvert .panneau__pied {
       transform: none;
@@ -199,41 +183,38 @@ const ariaCurrent = (href: string) => {
 
   .panneau__pied {
     display: grid;
-    gap: var(--espace-l);
-    justify-items: center;
+    justify-items: start;
+    gap: var(--espace-m);
     margin-top: auto;
   }
 
-  .panneau__signature {
-    width: 6rem;
-    opacity: 0.6;
+  // Même petit titre en capitales que les colonnes du pied de page.
+  .panneau__libelle {
+    font-size: var(--little-text);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-action);
+  }
+
+  .panneau__adresse {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-s);
+    font-size: var(--little-text);
+    color: var(--color-text-secondary);
   }
 
   .entete__contact {
     display: none;
   }
 
-  .appel-mobile,
   .bascule {
     display: grid;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
     border-radius: var(--rayon-rond);
-  }
-
-  .appel-mobile {
-    background-color: var(--color-action);
-    color: var(--color-action-text);
-    font-size: var(--h5);
-
-    @include survol {
-      background-color: var(--color-text);
-      color: var(--color-action-text);
-    }
-  }
-
-  .bascule {
     border: 1px solid var(--color-border);
     background: none;
     cursor: pointer;
@@ -284,13 +265,6 @@ const ariaCurrent = (href: string) => {
     }
   }
 
-  // Pas d'appel depuis un ordinateur, même dans une fenêtre étroite.
-  @include souris {
-    .appel-mobile {
-      display: none;
-    }
-  }
-
   :global(.menu-ouvert) {
     overflow: hidden;
   }
@@ -323,9 +297,7 @@ const ariaCurrent = (href: string) => {
       transform: none;
     }
 
-    .panneau__galet,
     .panneau__pied,
-    .appel-mobile,
     .bascule {
       display: none;
     }
@@ -334,8 +306,13 @@ const ariaCurrent = (href: string) => {
       display: flex;
       gap: var(--espace-xl);
 
+      li {
+        border: none;
+      }
+
       a {
         position: relative;
+        line-height: inherit;
         padding-block: var(--espace-xs);
         font-family: var(--font-text);
         font-size: var(--p);

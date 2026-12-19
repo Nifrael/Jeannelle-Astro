@@ -42,10 +42,13 @@ const { citation } = Astro.props;
   @use "@styles/config/variables" as *;
   @use "@styles/config/mixin" as *;
 
-  // Hauteur naturelle : sur mobile, le début de la section suivante apparaît en bas d'écran,
-  // signe qu'il y a une suite.
+  // Mobile : le héro occupe tout l'écran sous l'en-tête, la section suivante n'apparaît qu'au
+  // défilement. Le galet et sa citation sont centrés verticalement dans cet espace.
   .hero {
-    padding-block: var(--espace-xl) 0;
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - var(--hauteur-entete));
+    padding-block: var(--espace-l);
   }
 
   .hero__scene {
@@ -57,7 +60,8 @@ const { citation } = Astro.props;
   .hero__galet {
     width: 100%;
     max-width: 46rem;
-    // Mobile : à peine plus haut que large, pour remplir l'écran sans forme de fuseau.
+    // Mobile : à peine plus haut que large. La photo est en 4:3 : un galet plus haut l'agrandit
+    // trop (détail grossi et flou). Le héro, lui, remplit l'écran autour du galet.
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: 50% 40%;
@@ -94,8 +98,10 @@ const { citation } = Astro.props;
   }
 
   @include breakpoint-up($breakpoint-tablet) {
+    // Tablette et plus : hauteur naturelle, galet au format de la photo.
     .hero {
-      padding-bottom: var(--espace-section);
+      min-height: auto;
+      padding-block: var(--espace-xl) var(--espace-section);
     }
 
     .hero__galet {
