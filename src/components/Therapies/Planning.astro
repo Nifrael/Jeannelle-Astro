@@ -45,7 +45,7 @@ const prenom = ({ data }: (typeof therapeutes)[number]) =>
               <li class="seance">
                 <span class="seance__heure">{heure}</span>
                 {afficherCours && (
-                  <a class="seance__cours" href={`/therapies/${therapie.id}/`}>
+                  <a class="seance__cours" href={`/activites/${therapie.id}/`}>
                     {therapie.data.title}
                   </a>
                 )}

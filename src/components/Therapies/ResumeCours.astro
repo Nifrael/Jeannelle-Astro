@@ -34,7 +34,7 @@ const tarif = tarifCommun(cours);
         <ul role="list" class="encart__pastilles">
           {cours.map((un) => (
             <li>
-              <Pastille href={`/therapies/${un.id}/`}>{un.data.title}</Pastille>
+              <Pastille href={`/activites/${un.id}/`}>{un.data.title}</Pastille>
             </li>
           ))}
         </ul>

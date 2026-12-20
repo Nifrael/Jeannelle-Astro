@@ -11,7 +11,7 @@ type Props = PropsSEO;
 
 const therapies = trierTherapies(await getCollection("therapies")).map(
   (therapie) => ({
-    href: `/therapies/${therapie.id}/`,
+    href: `/activites/${therapie.id}/`,
     texte: therapie.data.title,
   }),
 );

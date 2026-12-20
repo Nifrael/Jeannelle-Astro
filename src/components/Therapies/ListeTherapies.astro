@@ -46,7 +46,7 @@ const { therapies, titre: Titre = "h3", avec, cours = false } = Astro.props;
                 {duration && <span>{duration}</span>}
               </p>
               {/* Seul élément cliquable : le nom complète « Découvrir » pour les lecteurs d'écran. */}
-              <LienFleche href={`/therapies/${therapie.id}/`}>
+              <LienFleche href={`/activites/${therapie.id}/`}>
                 Découvrir<span class="visually-hidden"> : {title}</span>
               </LienFleche>
             </div>

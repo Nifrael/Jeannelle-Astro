@@ -41,7 +41,7 @@ const donneesStructurees = graphe(
   filAriane(
     [
       { nom: "Accueil", chemin: "/" },
-      { nom: "Thérapies", chemin: "/therapies/" },
+      { nom: "Activités", chemin: "/activites/" },
       { nom: title, chemin: Astro.url.pathname },
     ],
     Astro.site!,
@@ -106,7 +106,7 @@ const infos = [
       )
     }
 
-    <section class="carte contenu" aria-label="Présentation de la thérapie">
+    <section class="carte contenu" aria-label="Présentation de l'activité">
       <Prose justifie><Content /></Prose>
     </section>
 
@@ -188,7 +188,7 @@ const infos = [
           <ul role="list">
             {autres.map((autre) => (
               <li>
-                <a class="autre" href={`/therapies/${autre.id}/`}>
+                <a class="autre" href={`/activites/${autre.id}/`}>
                   <span class="autre__icone">
                     <Icone nom={autre.data.icon} />
                   </span>

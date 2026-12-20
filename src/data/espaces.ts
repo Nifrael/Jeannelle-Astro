@@ -26,14 +26,14 @@ export const lieu = {
     "Au cœur du village de Millas, Jeannelle vous accueille dans une ancienne bâtisse où la pierre, la brique et le bois donnent le ton.",
     "Deux cabinets de consultation, une salle de formation et un grand espace de yoga : chaque pièce a été pensée pour que l'on s'y sente bien, au calme.",
   ],
-  seoTitre: "Le lieu : centre de thérapeutes et salles à louer à Millas",
+  seoTitre: "Le lieu : centre de bien-être et salles à louer à Millas",
   seoDescription:
-    "Jeannelle, centre de thérapeutes au cœur de Millas : cabinets de consultation, salle de formation et espace yoga, aussi à louer pour les thérapeutes.",
+    "Jeannelle, centre de bien-être au cœur de Millas : cabinets de consultation, salle de formation et espace yoga, aussi à louer aux professionnels.",
 };
 
 // Partie location de la page Le lieu, reprise en aperçu sur l'accueil.
 export const introduction = {
-  surtitre: "Vous êtes thérapeute ?",
+  surtitre: "Vous êtes professionnels ?",
   titre: "Partageons ce lieu",
   texte: [
     "J'ai à cœur de partager ce lieu avec vous.",

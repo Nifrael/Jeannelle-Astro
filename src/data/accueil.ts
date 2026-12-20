@@ -5,7 +5,7 @@ export const presentation = {
   surtitre: "Bienvenue chez Jeannelle",
   titre: "Un centre pour vous accompagner",
   paragraphes: [
-    "Jeannelle est un centre de thérapeutes à votre écoute, au cœur du village de Millas.",
+    "Jeannelle est un centre de bien-être à votre écoute, au cœur du village de Millas.",
     "Un endroit cosy et authentique, entre pierre, brique et bois, où l'on prend le temps : de vous recevoir, de vous écouter, de comprendre ce que le corps et l'esprit cherchent à dire.",
   ],
   // [À VALIDER] les trois piliers, tirés du texte de Karine (« le corps, le mental et l'énergie »).
@@ -29,7 +29,7 @@ export const presentation = {
 };
 
 export const therapies = {
-  surtitre: "Nos thérapies",
+  surtitre: "Nos activités",
   titre: "Prendre soin de son corps, de son esprit et de son énergie",
 };
 
@@ -41,7 +41,7 @@ export const cours = {
 };
 
 export const equipe = {
-  titre: "Nos thérapeutes",
+  titre: "Nos intervenantes",
 };
 
 export const actualites = {
