@@ -9,7 +9,7 @@ const chemin = (dossier) => fileURLToPath(new URL(dossier, import.meta.url));
 // https://astro.build/config
 export default defineConfig({
   // Adresse de production : sert au sitemap, aux URL canoniques et aux images de partage.
-  site: "https://www.jeannelle.me",
+  site: "https://jeannelle.me",
   integrations: [sitemap()],
   // Site 100 % statique : aucun adaptateur, Vercel sert simplement le dossier dist/.
   // Images responsives partout : chaque <Image> reçoit un srcset adapté à sa taille affichée.
