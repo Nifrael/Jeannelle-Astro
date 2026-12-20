@@ -1,7 +1,7 @@
 ---
 title: "Mentions légales"
 description: "Mentions légales du site Jeannelle : éditeur, hébergeur, propriété intellectuelle et crédits."
-updated: 2026-10-29
+updated: 2026-12-20
 ---
 
 ## Éditeur et responsable de la publication
@@ -10,13 +10,15 @@ Le site Jeannelle est édité par Karine Maraval, entrepreneuse individuelle,
 domiciliée au 18 rue Lieutenant Basseras, 66170 Millas.
 
 - Téléphone : 07 60 48 48 06
-- E-mail : [À COMPLÉTER]
-- SIRET : [À COMPLÉTER]
+- E-mail : maraka@bbox.fr
+- SIRET : 930 379 995 00010
 
 ## Hébergement
 
-Le site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723,
-États-Unis — [vercel.com](https://vercel.com).
+<!-- À VALIDER PAR LA CLIENTE : hébergeur mis à jour lors du passage sur Cloudflare (déc. 2026). -->
+
+Le site est hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco,
+CA 94107, États-Unis — [cloudflare.com](https://www.cloudflare.com).
 
 ## Propriété intellectuelle
 
@@ -29,5 +31,7 @@ procédé utilisé, est interdite sauf autorisation écrite préalable de l'édi
 ## Crédits
 
 - Conception et réalisation du site : Julien Marchand.
-- Photographies : collection personnelle de Karine Maraval et banque d'images
-  libres de droits [Unsplash](https://unsplash.com).
+- Photographies : collections personnelles de Karine Maraval et de Cassandra,
+  et banque d'images libres de droits [Unsplash](https://unsplash.com).
+- Plan d'accès : © les contributeurs
+  d'[OpenStreetMap](https://www.openstreetmap.org/copyright), sous licence ODbL.

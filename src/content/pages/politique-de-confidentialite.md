@@ -1,13 +1,20 @@
 ---
 title: "Politique de confidentialité"
 description: "Comment le site Jeannelle traite vos données personnelles : aucune collecte, aucun cookie de suivi."
-updated: 2026-10-29
+updated: 2026-12-20
 ---
 
 ## Données collectées
 
 Ce site ne collecte aucune donnée personnelle : il n'a ni formulaire, ni compte,
 ni outil de mesure d'audience.
+
+<!-- À VALIDER PAR LA CLIENTE : paragraphe sur les journaux techniques de l'hébergeur. -->
+
+Comme tout site web, l'hébergeur (Cloudflare, voir les mentions légales)
+enregistre automatiquement des données techniques de connexion (adresse IP,
+navigateur, page demandée) pour assurer la sécurité et le bon fonctionnement du
+service. Elles ne servent ni à vous identifier ni à mesurer l'audience.
 
 Lorsque vous appelez le centre ou cliquez sur un lien d'itinéraire, vous quittez
 le site : ce sont alors les règles de votre opérateur ou du service choisi
