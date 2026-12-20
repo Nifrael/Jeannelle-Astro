@@ -1,0 +1,12 @@
+// Déploiement de la branche `refonte` sur Cloudflare Workers (master reste sur Vercel).
+// Site 100 % statique : Cloudflare sert le dossier dist/ produit par `astro build`, sans adaptateur.
+// Ce fichier empêche aussi Cloudflare de configurer le projet tout seul (ajout de son adaptateur).
+{
+  "name": "jeannelle-astro",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    // Adresse inconnue : la page 404 du site, avec le bon code HTTP.
+    "not_found_handling": "404-page"
+  }
+}

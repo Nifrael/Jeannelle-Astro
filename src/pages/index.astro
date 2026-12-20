@@ -1,34 +1,149 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import WelcomePhotos from "../components/Index/WelcomePhotos.astro";
-import Actualites from "../components/Index/Actualités.astro";
-import TherapiesList from "../components/Index/TherapiesList.astro";
-import TherapistCard from "../components/Index/TherapistCard.astro";
-import DescriptionCard from "@/components/Index/DescriptionCard.astro";
-import Therapists from "../components/Index/Therapists.astro";
-import Localisation from "@/components/Index/Localisation.astro";
+import { getCollection, getEntry } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Hero from "@components/Accueil/Hero.astro";
+import Presentation from "@components/Accueil/Presentation.astro";
+import ApercuEspaces from "@components/Accueil/ApercuEspaces.astro";
+import AppelRendezVous from "@components/Accueil/AppelRendezVous.astro";
+import ListeTherapies from "@components/Therapies/ListeTherapies.astro";
+import ResumeCours from "@components/Therapies/ResumeCours.astro";
+import CarteActualite from "@components/Actualites/CarteActualite.astro";
+import ListeTherapeutes from "@components/Equipe/ListeTherapeutes.astro";
+import EnTeteSection from "@components/UI/EnTeteSection.astro";
+import Grille from "@components/UI/Grille.astro";
+import LienFleche from "@components/UI/LienFleche.astro";
+import {
+  actualites as texteActualites,
+  equipe,
+  therapies as texteTherapies,
+  cours as texteCours,
+} from "@data/accueil";
+import {
+  descriptionParDefaut,
+  titreAccueil,
+  partageParDefaut,
+} from "@data/seo";
+import { etablissementLocal, graphe, urlImage } from "@lib/donnees-structurees";
+import { trierActualites } from "@lib/actualites";
+import { trierTherapeutes } from "@lib/therapeutes";
+import {
+  avecParTherapie,
+  avecQui,
+  coursCollectifs,
+  therapiesIndividuelles,
+  trierTherapies,
+} from "@lib/therapies";
+
+const fondatrice = await getEntry("therapeutes", "karine-maraval");
+const citation = fondatrice?.data.citation;
+if (!citation)
+  throw new Error(
+    "Citation manquante dans src/content/therapeutes/karine-maraval.md",
+  );
+
+const therapies = trierTherapies(await getCollection("therapies"));
+const cours = coursCollectifs(therapies);
+const individuelles = therapiesIndividuelles(therapies);
+const actualites = trierActualites(await getCollection("actualites")).slice(
+  0,
+  3,
+);
+const therapeutes = trierTherapeutes(await getCollection("therapeutes"));
+
+const donneesStructurees = graphe(
+  etablissementLocal(
+    Astro.site!,
+    await urlImage(partageParDefaut.src, Astro.site!),
+  ),
+);
 ---
 
-<Layout>
-  <WelcomePhotos />
-  <DescriptionCard />
-  <Actualites />
-  <TherapiesList />
-  <Therapists />
-  <TherapistCard />
-  <Localisation />
+<Layout
+  titre={titreAccueil}
+  description={descriptionParDefaut}
+  donneesStructurees={donneesStructurees}
+>
+  <Hero citation={citation} />
+  <Presentation />
+
+  <section class="section section--teinte" aria-labelledby="therapies-titre">
+    <div class="container">
+      <EnTeteSection
+        id="therapies-titre"
+        surtitre={texteTherapies.surtitre}
+        titre={texteTherapies.titre}
+      />
+      <ResumeCours
+        cours={cours}
+        titre={texteCours.titre}
+        texte={texteCours.texte}
+        avec={avecQui(cours, therapeutes)}
+      />
+      <ListeTherapies
+        therapies={individuelles}
+        avec={avecParTherapie(individuelles, therapeutes)}
+      />
+    </div>
+  </section>
+
+  <ApercuEspaces />
+
+  <section class="section" aria-labelledby="equipe-titre">
+    <div class="container">
+      <EnTeteSection id="equipe-titre" titre={equipe.titre} centre />
+      <ListeTherapeutes therapeutes={therapeutes} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="actualites-titre">
+    <div class="container">
+      <div class="section__entete">
+        <EnTeteSection
+          id="actualites-titre"
+          surtitre={texteActualites.surtitre}
+          titre={texteActualites.titre}
+        />
+        <LienFleche href="/actualites/">Toutes les actualités</LienFleche>
+      </div>
+      <Grille>
+        {
+          actualites.map((actualite) => (
+            <li>
+              <CarteActualite actualite={actualite} />
+            </li>
+          ))
+        }
+      </Grille>
+    </div>
+  </section>
+
+  <AppelRendezVous />
 </Layout>
 
 <style lang="scss">
-  .text-container {
-    text-align: center;
-    margin: 4rem auto;
-  }
-  .text-container dd {
-    margin-inline-start: 20px;
+  .section {
+    padding-block: var(--espace-section);
   }
 
-  .main-title {
-    margin-bottom: 6dvh;
+  // Deux sections de suite sur le même fond : un seul espacement entre elles, pas deux.
+  .section:not(.section--teinte) + .section:not(.section--teinte) {
+    padding-top: 0;
+  }
+
+  .section--teinte {
+    background-color: var(--color-bg-secondary);
+  }
+
+  .section__entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0 var(--espace-l);
+    margin-bottom: var(--espace-xl);
+
+    :global(.en-tete) {
+      margin-bottom: var(--espace-m);
+    }
   }
 </style>

@@ -1,0 +1,19 @@
+---
+// Grille responsive : autant de colonnes de 20rem que la largeur le permet.
+---
+
+<ul role="list" class="grille">
+  <slot />
+</ul>
+
+<style lang="scss">
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--espace-l);
+
+    > :global(li) {
+      display: grid;
+    }
+  }
+</style>

@@ -1,0 +1,227 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import EnTetePage from "@components/UI/EnTetePage.astro";
+import LienFleche from "@components/UI/LienFleche.astro";
+import BlocOuverture from "@components/Equipe/BlocOuverture.astro";
+import BlocPhotos from "@components/Equipe/BlocPhotos.astro";
+import BlocCreneaux from "@components/Equipe/BlocCreneaux.astro";
+import BlocPresentation from "@components/Equipe/BlocPresentation.astro";
+import BlocPratiques from "@components/Equipe/BlocPratiques.astro";
+import BlocParcours from "@components/Equipe/BlocParcours.astro";
+import BlocAppel from "@components/Equipe/BlocAppel.astro";
+import BlocMot from "@components/Equipe/BlocMot.astro";
+import { seances, trierTherapies } from "@lib/therapies";
+import { reseauSocial, sectionsTherapeute } from "@lib/therapeutes";
+import Icone from "@components/UI/Icone.astro";
+import {
+  filAriane,
+  graphe,
+  personne,
+  urlImage,
+} from "@lib/donnees-structurees";
+
+export async function getStaticPaths() {
+  const therapeutes = await getCollection("therapeutes");
+  const therapies = trierTherapies(await getCollection("therapies"));
+  // Seulement les thérapeutes qui ont une page (`page: false` : carte seule dans l'équipe).
+  return therapeutes
+    .filter((therapeute) => therapeute.data.page)
+    .map((therapeute) => ({
+      params: { slug: therapeute.id },
+      props: {
+        therapeute,
+        // Ses thérapies (champ `therapies` de sa fiche), dans l'ordre du site, brouillons exclus.
+        therapies: therapies.filter((therapie) =>
+          therapeute.data.therapies.some(({ id }) => id === therapie.id),
+        ),
+        // Ses séances de cours collectifs, pour le bloc `creneaux`.
+        seances: seances(therapies, therapeutes, { therapeute: therapeute.id }),
+      },
+    }));
+}
+
+const { therapeute, therapies, seances: sesSeances } = Astro.props;
+const { name, role, excerpt, seoTitle, photo, links, citation, booking } =
+  therapeute.data;
+const { Content } = await render(therapeute);
+// Blocs de la page, dans l'ordre de la fiche (ou la page simple par défaut).
+const sections = sectionsTherapeute(therapeute);
+
+const donneesStructurees = graphe(
+  personne(
+    therapeute,
+    excerpt,
+    Astro.url,
+    photo && (await urlImage(photo.src, Astro.site!)),
+    Astro.site!,
+  ),
+  filAriane(
+    [
+      { nom: "Accueil", chemin: "/" },
+      { nom: "L'équipe", chemin: "/equipe/" },
+      { nom: name, chemin: Astro.url.pathname },
+    ],
+    Astro.site!,
+  ),
+);
+---
+
+<Layout
+  titre={seoTitle ?? `${name}, ${role.toLowerCase()} à Millas`}
+  description={excerpt}
+  image={photo}
+  donneesStructurees={donneesStructurees}
+>
+  <EnTetePage titre={name} surtitre={role}>
+    <p>{excerpt}</p>
+    {
+      links.length > 0 && (
+        <ul role="list" class="liens">
+          {links.map((lien) => {
+            // Réseau social : bouton rond avec son icône, le libellé reste pour les lecteurs d'écran.
+            const reseau = reseauSocial(lien.url);
+            return (
+              <li>
+                {reseau ? (
+                  <a
+                    class="reseau"
+                    href={lien.url}
+                    target="_blank"
+                    rel="noopener"
+                    title={lien.label}
+                  >
+                    <Icone nom={reseau} />
+                    <span class="visually-hidden">
+                      {lien.label} (nouvel onglet)
+                    </span>
+                  </a>
+                ) : (
+                  <LienFleche href={lien.url} externe>
+                    {lien.label}
+                  </LienFleche>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+  </EnTetePage>
+
+  <div class="blocs">
+    {
+      sections.map((section, index) => {
+        const id = `bloc-${index}`;
+        switch (section.type) {
+          case "ouverture":
+            return <BlocOuverture photo={section.photo} citation={citation} />;
+          case "photos":
+            return <BlocPhotos photos={section.photos} citation={citation} />;
+          case "presentation":
+            return (
+              <BlocPresentation titre={section.title} id={id} portrait={photo}>
+                <Content />
+              </BlocPresentation>
+            );
+          case "pratiques":
+            return (
+              <BlocPratiques
+                titre={section.title}
+                texte={section.text}
+                variante={section.variant}
+                id={id}
+                therapies={therapies}
+              />
+            );
+          case "creneaux":
+            return (
+              <BlocCreneaux
+                titre={section.title}
+                texte={section.text}
+                id={id}
+                seances={sesSeances}
+              />
+            );
+          case "parcours":
+            return (
+              <BlocParcours
+                titre={section.title}
+                id={id}
+                etapes={section.items}
+              />
+            );
+          case "appel":
+            return (
+              <BlocAppel
+                titre={section.title}
+                texte={section.text}
+                id={id}
+                reservation={booking}
+              />
+            );
+          case "mot":
+            return (
+              <BlocMot
+                titre={section.title}
+                id={id}
+                paragraphes={section.text}
+                signature={section.signature}
+              />
+            );
+        }
+      })
+    }
+  </div>
+</Layout>
+
+<style lang="scss">
+  @use "@styles/config/mixin" as *;
+
+  // Deux blocs de suite : une seule marge entre eux, pas deux. Le mot de la fin, sur sa
+  // photo, garde toujours la sienne.
+  // Espacement de section de chaque bloc (classe `bloc`), à un seul endroit. Ouverture et photos
+  // n'en ont pas : elles remontent sur l'en-tête.
+  .blocs > :global(.bloc) {
+    padding-block: var(--espace-section);
+  }
+
+  // Deux blocs sans fond qui se suivent : un seul espace entre eux, pas deux.
+  .blocs > :global(.bloc:not(.bloc--photo) + .bloc:not(.bloc--photo)) {
+    padding-top: 0;
+  }
+
+  .liens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-s);
+    padding-top: var(--espace-m);
+    font-size: var(--p);
+  }
+
+  // Réseaux sociaux : pastilles rondes, comme le bouton du menu mobile.
+  .reseau {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--rayon-rond);
+    background-color: var(--color-bg-cards);
+    color: var(--color-action);
+    font-size: var(--h4);
+    transition:
+      background-color var(--transition),
+      color var(--transition);
+
+    &:focus-visible {
+      @include focus-visible;
+    }
+
+    @include survol {
+      background-color: var(--color-action);
+      color: var(--color-action-text);
+    }
+  }
+</style>

@@ -1,0 +1,221 @@
+---
+// Planning des cours collectifs : une ligne par jour, puis un seul encadré « S'inscrire »
+// (une façon de s'inscrire par thérapeute, le tarif s'il est commun).
+// Reçoit des séances déjà filtrées : toute la semaine (/planning/), un cours (sa fiche) ou une
+// personne (sa page).
+import Telephone from "@components/UI/Telephone.astro";
+import Icone from "@components/UI/Icone.astro";
+import { reseauSocial } from "@lib/therapeutes";
+import {
+  seancesParJour,
+  tarifCommun,
+  therapeutesDesSeances,
+  type Seance,
+} from "@lib/therapies";
+
+// `titre` : niveau des jours et de « S'inscrire » sous le titre de la page ou de la section.
+// `afficherCours` : faux sur la fiche d'un cours (le nom est déjà le titre de la page).
+type Props = {
+  seances: Seance[];
+  titre?: "h2" | "h3";
+  afficherCours?: boolean;
+};
+
+const { seances, titre: Titre = "h2", afficherCours = true } = Astro.props;
+
+const jours = seancesParJour(seances);
+const therapeutes = therapeutesDesSeances(seances);
+// Le prénom seulement si plusieurs thérapeutes se partagent ces séances.
+const afficherNom = therapeutes.length > 1;
+const tarif = tarifCommun([
+  ...new Set(seances.map(({ therapie }) => therapie)),
+]);
+const prenom = ({ data }: (typeof therapeutes)[number]) =>
+  data.name.split(" ")[0];
+---
+
+<div class="planning">
+  <ol role="list" class="semaine">
+    {
+      jours.map(({ jour, seances }) => (
+        <li class="jour">
+          <Titre class="jour__nom">{jour}</Titre>
+          <ul role="list" class="jour__seances">
+            {seances.map(({ heure, therapie, therapeute }) => (
+              <li class="seance">
+                <span class="seance__heure">{heure}</span>
+                {afficherCours && (
+                  <a class="seance__cours" href={`/activites/${therapie.id}/`}>
+                    {therapie.data.title}
+                  </a>
+                )}
+                {afficherNom && (
+                  <span class="seance__nom">avec {prenom(therapeute)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="inscription">
+    <Titre class="inscription__titre">S'inscrire</Titre>
+    <ul role="list" class="inscription__liste">
+      {
+        therapeutes.map((therapeute) => {
+          const { booking } = therapeute.data;
+          const reseau = booking?.url && reseauSocial(booking.url);
+          return (
+            <li>
+              {afficherNom && (
+                <span class="inscription__qui">
+                  Cours de {prenom(therapeute)}
+                </span>
+              )}
+              {booking?.url ? (
+                <a
+                  class="inscription__lien"
+                  href={booking.url}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {reseau && <Icone nom={reseau} />}
+                  {booking.label}
+                  <span class="visually-hidden"> (nouvel onglet)</span>
+                </a>
+              ) : (
+                <span>
+                  <Telephone />
+                  {booking?.condition && `, ${booking.condition}`}
+                </span>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+    {
+      tarif && (
+        <p class="inscription__tarif">
+          <strong>{tarif}</strong> le cours
+        </p>
+      )
+    }
+  </div>
+</div>
+
+<style lang="scss">
+  @use "@styles/config/variables" as *;
+  @use "@styles/config/mixin" as *;
+
+  .planning {
+    display: grid;
+    gap: var(--espace-m);
+  }
+
+  // ----- La semaine : une ligne par jour -----
+
+  .semaine {
+    border: 1px solid var(--color-border);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-bg-cards);
+  }
+
+  .jour {
+    display: grid;
+    gap: var(--espace-xs) var(--espace-l);
+    padding: var(--espace-m) var(--espace-l);
+
+    & + & {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+
+  .jour__nom {
+    font-size: var(--h5);
+    color: var(--color-action);
+
+    // Les jours sont en minuscules dans les données.
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  .jour__seances {
+    display: grid;
+    gap: var(--espace-xs);
+  }
+
+  // Heure, cours, prénom sur une ligne ; le prénom passe dessous si la place manque.
+  .seance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--espace-s);
+  }
+
+  .seance__heure {
+    min-width: 3.5rem;
+    font-weight: 600;
+  }
+
+  .seance__nom {
+    font-size: var(--little-text);
+    color: var(--color-text-secondary);
+  }
+
+  // ----- S'inscrire -----
+
+  .inscription {
+    display: grid;
+    gap: var(--espace-s);
+    padding: var(--espace-l);
+    border-radius: var(--rayon-l);
+    background-color: var(--color-action-soft);
+  }
+
+  .inscription__titre {
+    font-size: var(--h5);
+  }
+
+  .inscription__liste {
+    display: grid;
+    gap: var(--espace-xs);
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--espace-s);
+    }
+  }
+
+  // Icône du réseau (Instagram…) devant le libellé, soulignement sur le texte seulement.
+  .inscription__lien {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-xs);
+
+    :global(.icone) {
+      font-size: var(--h5);
+    }
+  }
+
+  .inscription__qui {
+    font-weight: 600;
+  }
+
+  .inscription__tarif strong {
+    font-family: var(--font-title);
+    font-size: var(--h5);
+    color: var(--color-action);
+  }
+
+  @include breakpoint-up($breakpoint-tablet) {
+    .jour {
+      grid-template-columns: 8rem 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

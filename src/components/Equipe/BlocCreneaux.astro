@@ -1,0 +1,34 @@
+---
+import EnTeteSection from "@components/UI/EnTeteSection.astro";
+import Planning from "@components/Therapies/Planning.astro";
+import type { Seance } from "@lib/therapies";
+
+// Ses cours collectifs : sa semaine en lignes (comme /planning/, filtrée sur elle ou lui) et sa
+// façon de s'inscrire. Les cartes du bloc `pratiques` restent sans horaires.
+type Props = {
+  titre: string;
+  texte?: string;
+  id: string;
+  seances: Seance[];
+};
+
+const { titre, texte, id, seances } = Astro.props;
+---
+
+{
+  seances.length > 0 && (
+    <section class="bloc creneaux container" aria-labelledby={id}>
+      <EnTeteSection titre={titre} id={id}>
+        {texte && <p>{texte}</p>}
+      </EnTeteSection>
+      <Planning seances={seances} titre="h3" />
+    </section>
+  )
+}
+
+<style lang="scss">
+  // Planning à largeur de lecture : une ligne par jour n'a pas besoin de toute la page.
+  .creneaux > :global(.planning) {
+    max-width: 46rem;
+  }
+</style>

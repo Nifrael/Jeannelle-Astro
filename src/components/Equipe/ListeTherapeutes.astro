@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from "astro:content";
+import CarteTherapeute from "@components/Equipe/CarteTherapeute.astro";
+
+// Cartes portrait de l'équipe (accueil et page L'équipe). Les fiches arrivent déjà triées.
+type Props = {
+  therapeutes: CollectionEntry<"therapeutes">[];
+  titre?: "h2" | "h3";
+};
+
+const { therapeutes, titre } = Astro.props;
+---
+
+<ul role="list" class="equipe">
+  {
+    therapeutes.map((therapeute) => (
+      <li>
+        <CarteTherapeute therapeute={therapeute} titre={titre} />
+      </li>
+    ))
+  }
+</ul>
+
+<style lang="scss">
+  // Cartes de 20rem au plus : empilées sur mobile, côte à côte et centrées dès que la place le permet.
+  // Rien ne dépasse de l'écran (pas de défilement horizontal).
+  .equipe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 20rem));
+    justify-content: center;
+    gap: var(--espace-l);
+  }
+</style>

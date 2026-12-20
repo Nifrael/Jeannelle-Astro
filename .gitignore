@@ -26,5 +26,14 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-CLAUDE.md 
+.prettierrc.json
+
+#Guides Agents
+AGENTS.md
+CLAUDE.md
+
+# Audits et notes locales
 docs/
+
+# Cache local de Wrangler (Cloudflare)
+.wrangler/

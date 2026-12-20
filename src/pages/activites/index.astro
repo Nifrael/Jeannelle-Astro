@@ -1,0 +1,49 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import EnTetePage from "@components/UI/EnTetePage.astro";
+import ListeTherapies from "@components/Therapies/ListeTherapies.astro";
+import LienFleche from "@components/UI/LienFleche.astro";
+import AppelRendezVous from "@components/Accueil/AppelRendezVous.astro";
+import {
+  avecParTherapie,
+  coursCollectifs,
+  therapiesIndividuelles,
+  trierTherapies,
+} from "@lib/therapies";
+
+const therapies = trierTherapies(await getCollection("therapies"));
+const cours = coursCollectifs(therapies);
+const individuelles = therapiesIndividuelles(therapies);
+const therapeutes = await getCollection("therapeutes");
+// « avec Karine » sous l'accroche de chaque thérapie.
+const avec = avecParTherapie(therapies, therapeutes);
+---
+
+<Layout
+  titre="Activités de bien-être à Millas (66)"
+  description="Naturopathie, réflexologie plantaire, yin yoga, massage amma et accompagnement psychocorporel chez Jeannelle à Millas : déroulé, durée et tarifs."
+>
+  <EnTetePage titre="Nos activités" surtitre="Prendre soin de soi">
+    <p>
+      Des accompagnements pour prendre soin de son corps, de son esprit et de
+      son énergie.
+    </p>
+  </EnTetePage>
+  <div class="container liste">
+    <ListeTherapies therapies={cours} titre="h2" avec={avec} cours>
+      <LienFleche href="/planning/">Horaires et inscriptions</LienFleche>
+    </ListeTherapies>
+    <ListeTherapies therapies={individuelles} titre="h2" avec={avec} />
+  </div>
+  <AppelRendezVous />
+</Layout>
+
+<style lang="scss">
+  .liste {
+    display: grid;
+    gap: var(--espace-l);
+    // Pas de marge haute : celle du bas de l'en-tête de page sépare déjà.
+    padding-bottom: var(--espace-section);
+  }
+</style>

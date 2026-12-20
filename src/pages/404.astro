@@ -1,0 +1,52 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Bouton from "@components/UI/Bouton.astro";
+---
+
+<Layout
+  titre="Page introuvable"
+  description="Cette page n'existe pas ou a été déplacée."
+  indexable={false}
+>
+  <section class="introuvable container">
+    <p class="introuvable__code">404</p>
+    <h1>Oups, cette page n'existe pas ou a été déplacée.</h1>
+    <p>Prenez le temps de souffler, et revenons en arrière.</p>
+    <div class="introuvable__actions">
+      <Bouton href="/">Retour à l'accueil</Bouton>
+      <Bouton href="/activites/" variante="secondaire"
+        >Voir les activités</Bouton
+      >
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .introuvable {
+    display: grid;
+    gap: var(--espace-l);
+    justify-items: center;
+    padding-block: var(--espace-section);
+    text-align: center;
+
+    > p:not(.introuvable__code) {
+      max-width: 32rem;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .introuvable__code {
+    font-family: var(--font-title);
+    font-size: var(--display);
+    font-style: italic;
+    line-height: 1;
+    color: var(--color-action);
+  }
+
+  .introuvable__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--espace-m);
+  }
+</style>
