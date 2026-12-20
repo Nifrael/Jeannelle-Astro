@@ -31,5 +31,16 @@ demandé.
 
 ## Vos droits
 
-Conformément au RGPD, vous pouvez à tout moment poser une question sur vos
-données en contactant Karine Maraval au 07 60 48 48 06.
+<!-- À VALIDER PAR LA CLIENTE : responsable, droits et recours CNIL (déc. 2026). -->
+
+Le responsable du traitement est Karine Maraval (coordonnées dans les mentions
+légales). Conformément au RGPD, vous pouvez à tout moment accéder à vos données,
+les faire rectifier ou effacer, ou poser une question à leur sujet en la
+contactant au 07 60 48 48 06 ou à [maraka@bbox.fr](mailto:maraka@bbox.fr).
+
+Cloudflare étant une société américaine, ces données techniques peuvent être
+traitées aux États-Unis. Cloudflare adhère au cadre de protection des données
+UE–États-Unis (Data Privacy Framework), reconnu par la Commission européenne.
+
+Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une
+réclamation à la [CNIL](https://www.cnil.fr/fr/plaintes).

@@ -18,7 +18,8 @@ domiciliée au 18 rue Lieutenant Basseras, 66170 Millas.
 <!-- À VALIDER PAR LA CLIENTE : hébergeur mis à jour lors du passage sur Cloudflare (déc. 2026). -->
 
 Le site est hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco,
-CA 94107, États-Unis — [cloudflare.com](https://www.cloudflare.com).
+CA 94107, États-Unis — téléphone : +1 650 319 8930 —
+[cloudflare.com](https://www.cloudflare.com).
 
 ## Propriété intellectuelle
 

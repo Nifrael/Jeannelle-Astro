@@ -19,4 +19,4 @@ Chaque semaine, Karine et Cassandra vous accueillent pour des cours collectifs
 de **yin yoga**, de **stretching doux** et de **yoga core flow**, à 13 € le
 cours. Une serviette est nécessaire pour la pratique.
 
-[Horaires et inscriptions auprès de chaque thérapeute](/therapies/)
+[Horaires et inscriptions auprès de chaque intervenante](/activites/)

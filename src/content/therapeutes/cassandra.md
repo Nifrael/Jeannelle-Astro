@@ -1,7 +1,7 @@
 ---
 # [À COMPLÉTER] nom de famille et présentation (corps du fichier) à demander à Cassandra.
 name: "Cassandra"
-role: "Thérapeute"
+role: "Intervenante"
 # [À VALIDER] accroche rédigée sans Cassandra.
 excerpt: "Professeure de yoga, Cassandra anime chez Jeannelle des cours de stretching doux, de yin yoga et de yoga core flow."
 photo:

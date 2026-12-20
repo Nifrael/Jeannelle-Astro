@@ -1,6 +1,6 @@
 ---
 name: "Karine Maraval"
-role: "Fondatrice & Thérapeute"
+role: "Fondatrice & Intervenante"
 seoTitle: "Karine Maraval, infirmière et naturopathe à Millas"
 excerpt: "Infirmière, naturopathe et réflexologue, Karine a fondé Jeannelle à Millas en 2024."
 photo:
