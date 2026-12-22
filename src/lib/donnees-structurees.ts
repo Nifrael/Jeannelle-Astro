@@ -7,7 +7,7 @@ import {
   telephone,
   zoneDesservie,
 } from "@data/coordonnees";
-import { formatPartage } from "@data/seo";
+import { formatPartage, nomDuSite } from "@data/seo";
 import { dateIso } from "@lib/date";
 
 // Données structurées (schema.org, JSON-LD) : ce que Google lit pour comprendre la page
@@ -51,6 +51,18 @@ const etablissement = (site: URL) => ({
   name: nom,
   url: site.href,
 });
+
+/** Nom du site affiché par Google au-dessus de l'adresse (lu sur l'accueil uniquement). */
+export function siteWeb(site: URL): JsonLd {
+  return {
+    "@type": "WebSite",
+    "@id": new URL("/#site", site).href,
+    name: nomDuSite,
+    url: site.href,
+    inLanguage: "fr-FR",
+    publisher: { "@id": idEtablissement(site) },
+  };
+}
 
 /** Fiche « établissement local » : aide Google à afficher Jeannelle dans les recherches à Millas. */
 export function etablissementLocal(site: URL, image: string): JsonLd {
